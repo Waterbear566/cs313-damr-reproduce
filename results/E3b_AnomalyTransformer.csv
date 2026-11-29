@@ -1,0 +1,2 @@
+model,variant,dataset,seed,noise,epoch,auroc,auprc,f1,flagged_rate,runtime_s
+AnomalyTransformer,full,PSM,16,0,1,0.706933,0.536194,0.323654,0.116642,44.029

@@ -1,0 +1,2 @@
+model,variant,dataset,seed,noise,epoch,auroc,auprc,f1,flagged_rate,runtime_s
+MtsCID,paper_adapted,PSM,16,0,1,0.778718,0.608551,0.366601,0.146258,19.689
