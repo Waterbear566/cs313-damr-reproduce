@@ -1,2 +1,0 @@
-model,variant,dataset,seed,noise,epoch,auroc,auprc,f1,flagged_rate,runtime_s
-TFMAE,paper_adapted,PSM,16,0,1,0.775132,0.583952,0.370626,0.147397,35.323
