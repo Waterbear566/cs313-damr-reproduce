@@ -1,2 +1,0 @@
-model,variant,dataset,seed,noise,epoch,auroc,auprc,f1,flagged_rate,runtime_s
-DCdetector,paper_adapted,PSM,16,0,1,0.471416,0.312225,0.030080,0.010821,62.262
