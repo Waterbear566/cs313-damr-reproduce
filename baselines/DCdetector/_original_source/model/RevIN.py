@@ -24,10 +24,10 @@ class RevIN(nn.Module):
         else: raise NotImplementedError
         return x
 
-def _init_params(self):
-    # Keep affine tensors independent of a hard-coded CUDA device.
-    self.affine_weight = torch.ones(self.num_features)
-    self.affine_bias = torch.zeros(self.num_features)
+    def _init_params(self):
+        # Keep affine tensors independent of a hard-coded CUDA device.
+        self.affine_weight = torch.ones(self.num_features)
+        self.affine_bias = torch.zeros(self.num_features)
         
 
     def _get_statistics(self, x):
@@ -36,26 +36,26 @@ def _init_params(self):
         self.stdev = torch.sqrt(torch.var(x, dim=dim2reduce, keepdim=True, unbiased=False) + self.eps).detach()
             
 
-def _normalize(self, x):
-    x = x - self.mean
-    x = x / self.stdev
+    def _normalize(self, x):
+        x = x - self.mean
+        x = x / self.stdev
 
-    if self.affine:
-        weight = self.affine_weight.to(device=x.device, dtype=x.dtype)
-        bias = self.affine_bias.to(device=x.device, dtype=x.dtype)
-        x = x * weight
-        x = x + bias
+        if self.affine:
+            weight = self.affine_weight.to(device=x.device, dtype=x.dtype)
+            bias = self.affine_bias.to(device=x.device, dtype=x.dtype)
+            x = x * weight
+            x = x + bias
 
-    return x
+        return x
 
 
-def _denormalize(self, x):
-    if self.affine:
-        weight = self.affine_weight.to(device=x.device, dtype=x.dtype)
-        bias = self.affine_bias.to(device=x.device, dtype=x.dtype)
-        x = x - bias
-        x = x / (weight + self.eps * self.eps)
+    def _denormalize(self, x):
+        if self.affine:
+            weight = self.affine_weight.to(device=x.device, dtype=x.dtype)
+            bias = self.affine_bias.to(device=x.device, dtype=x.dtype)
+            x = x - bias
+            x = x / (weight + self.eps * self.eps)
 
-    x = x * self.stdev
-    x = x + self.mean
-    return x
+        x = x * self.stdev
+        x = x + self.mean
+        return x
