@@ -129,20 +129,17 @@ def score_fn(model, x):
         series_loss = kl_loss(s, pn.detach())
         prior_loss = kl_loss(pn, s.detach())
 
-        # Original DCdetector: lower discrepancy receives
-        # higher anomaly probability after negative softmax.
         discrepancy = series_loss + prior_loss
 
-        per_window = (-discrepancy).reshape(
+        # Trung binh discrepancy trong tung cua so.
+        per_window = discrepancy.reshape(
             discrepancy.shape[0], -1
-        )
-
-        # Keep the original negative-discrepancy direction.
-        per_window = torch.softmax(per_window, dim=-1).mean(dim=-1)
+        ).mean(dim=-1)
 
         total = per_window if total is None else total + per_window
 
-    return total / max(1, len(series))
+    # Doi dau sau khi da tong hop cac layer.
+    return -total / max(1, len(series))
 
 def main():
     parser = parse_common("DCdetector official-source adapter")
