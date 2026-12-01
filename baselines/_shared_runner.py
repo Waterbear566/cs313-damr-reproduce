@@ -22,7 +22,7 @@ def x_tc(x, device):
 
 def duplicate_guard(csv_path, model, dataset, seed):
     if not os.path.exists(csv_path): return
-    with open(csv_path, newline='', encoding='utf-8') as f: rows=list(csv.DictReader(f))
+    with open(csv_path, newline='', encoding="utf-8-sig") as f: rows=list(csv.DictReader(f))
     if any(r.get('model')==model and r.get('dataset')==dataset and r.get('seed')==str(seed) for r in rows):
         raise RuntimeError(f'Da co ket qua {model}/{dataset}/seed {seed} trong {csv_path}; sao luu va xoa run cu neu muon chay lai.')
 
