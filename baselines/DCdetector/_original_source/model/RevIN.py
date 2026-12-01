@@ -25,10 +25,9 @@ class RevIN(nn.Module):
         return x
 
     def _init_params(self):
-        # Keep affine tensors independent of a hard-coded CUDA device.
-        self.affine_weight = torch.ones(self.num_features)
-        self.affine_bias = torch.zeros(self.num_features)
-        
+        # Initialize trainable affine parameters.
+        self.affine_weight = nn.Parameter(torch.ones(self.num_features))
+        self.affine_bias = nn.Parameter(torch.zeros(self.num_features))
 
     def _get_statistics(self, x):
         dim2reduce = tuple(range(1, x.ndim-1))
