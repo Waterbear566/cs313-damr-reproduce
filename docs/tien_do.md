@@ -20,7 +20,7 @@ Ký hiệu: ✅ xong · 🟡 đang làm · ⬜ chưa bắt đầu · ⏸ đang c
 |---|---|---|---|---|---|
 | E1 | Thống kê dataset (Bảng 1) | Hoàng Khang | 0 | ✅ | `results/E1_dataset_stats.csv`, `results/E1_missing_values_by_feature.csv` |
 | E2 | DAMR gốc, 3 dataset × 10 seed (16–25) | Mạnh Hùng, Huy Khang | 30 | ✅ | `results/E2_DAMR.csv` (16–25), bảng chính `E2_summary.csv` (16–18), `E2_summary_10seeds.csv`; seed 0, 1, 2 là thí nghiệm phụ. Checkpoint: Drive chung `checkpoints/E2/` (`e2_outputs_seeds16-25.zip`) |
-| E3a | DeepSVDD, ALOCC, USAD, GANF, MTGFlow | Hoàng Khang | 45 | ✅ | Epoch cuối; F1/flagged rate P99. DeepSVDD chính: `upstream_eval_bn`. Xem `docs/E3a_NHK_README.md` |
+| E3a | DeepSVDD, ALOCC, USAD, GANF, MTGFlow | Hoàng Khang | 45 | ✅ | Epoch cuối; F1/flagged rate P99. DeepSVDD chính: `upstream_eval_bn`. Xem `docs/E3a_NHK_README.md`. Checkpoint: Drive chung `checkpoints/E3/E3a_checkpoints_45_runs.zip` |
 | E3b | Anomaly Transformer, DCdetector, TFMAE, MtsCID | Minh Hoàng | 36 | ⬜ | |
 | E4 | Ablation (5 biến thể) | Mạnh Hùng, Huy Khang | 45 | ✅ | `results/E4_DAMR_ablation.csv`, `E4_summary.csv` (seed 16–18); nhận xét ở [`E4_ket_qua.md`](E4_ket_qua.md). Checkpoint: `e4_outputs.zip` (cần đưa lên Drive chung `checkpoints/E4/`) |
 | E5 | Nhiễu Gaussian trên PSM | Huy Khang | 0 | ⏸ | Checkpoint E2 ở Drive `checkpoints/E2/`; chờ E3, E4 |
