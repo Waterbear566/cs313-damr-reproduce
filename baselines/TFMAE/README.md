@@ -1,12 +1,25 @@
-# TFMAE – E3b adapter
+# TFMAE – E3b Baseline
 
-Paper: *Temporal-Frequency Masked Autoencoders for Time Series Anomaly Detection* (ICDE 2024). Official project: https://github.com/LMissher/TFMAE
+Paper: *Temporal-Frequency Masked Autoencoders for Time Series
+Anomaly Detection* (ICDE 2024).
 
-This folder is an independent compact paper-guided adapter implementing temporal masking, frequency-domain masking, dual transformer encoders and a joint reconstruction/alignment objective. It is **not a line-by-line reproduction** of the authors' implementation. Use `variant=paper_adapted` and disclose this distinction.
+Official repository:
+https://github.com/LMissher/TFMAE
 
-Uses the shared 60/10 window protocol, `common.data.load_split` and `common.results.record_epoch`; no test-based threshold or point adjustment.
+The E3b runner imports the MTFA model and attention components from
+the original source stored in `_original_source`.
 
-Smoke test:
-```powershell
-python baselines/TFMAE/run.py --dataset PSM --data_path DAMR/data/psm --seed 16 --device cpu --epochs 1 --batch_size 8 --d_model 32 --exp E3b
-```
+The runner adapts the original implementation to the DAMR experiment
+protocol:
+- 60-step windows and stride 10.
+- 20% validation split.
+- Validation-only threshold selection.
+- Window-level evaluation.
+- No point adjustment.
+- Three random seeds: 16, 17, 18.
+
+The original source is preserved under `_original_source`.
+Protocol-level adaptations are documented separately.
+
+This implementation is an official-source-based adaptation, not a
+claim of bit-for-bit reproduction of the original experiments.
