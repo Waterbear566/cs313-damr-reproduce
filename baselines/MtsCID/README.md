@@ -1,12 +1,24 @@
-# MtsCID – E3b adapter
+# MtsCID – E3b Baseline
 
-Paper: *Multivariate Time Series Anomaly Detection by Capturing Coarse-Grained Intra- and Inter-Variate Dependencies* (arXiv 2025). Official project: https://github.com/ilwoof/MtsCID
+Paper: *Multivariate Time Series Anomaly Detection by Capturing
+Coarse-Grained Intra- and Inter-Variate Dependencies*.
 
-This folder is an independent compact paper-guided adapter with a temporal dependency branch and a variate branch using convolution and sinusoidal prototypes. It is **not a line-by-line reproduction** of the authors' full framework. Use `variant=paper_adapted` and disclose this distinction.
+Official source is preserved under `_original_source`.
 
-Uses shared 60/10 windows, validation 20%, `common.data.load_split`, `common.results.record_epoch`, and one score per test window.
+The E3b runner imports `TransformerVar`, `GatheringLoss`,
+`EntropyLoss`, and `PolynomialDecayLR` from the original source.
 
-Smoke test:
-```powershell
-python baselines/MtsCID/run.py --dataset PSM --data_path DAMR/data/psm --seed 16 --device cpu --epochs 1 --batch_size 8 --d_model 32 --exp E3b
-```
+Adaptations to the DAMR protocol:
+- 60-step windows and stride 10.
+- 20% validation split.
+- Validation-only threshold selection.
+- Window-level evaluation.
+- No point adjustment.
+- Three random seeds: 16, 17, 18.
+
+The branch dimension configuration is explicitly recorded in
+`run.py`. The runner uses `d_model=input_c` with the upstream
+`first` matching configuration to preserve compatible dimensions.
+
+This is an official-source-based adaptation, not a claim of
+bit-for-bit reproduction of the original experimental pipeline.
