@@ -45,7 +45,6 @@ def parse_common(description):
     p.add_argument("--variant", default="official_source_adapted")
     p.add_argument("--d_model", type=int, default=256)
     p.add_argument("--e_layers", type=int, default=3)
-    p.add_argument("--temperature_mem", type=float, default=0.1)
     return p
 
 def setup(args, model_name):
@@ -128,23 +127,42 @@ def main():
     device, split, train_loader, val_loader, test_loader, run_dir, csv_path = setup(args, MODEL_NAME)
     # Values below mirror the upstream main.py defaults. The input channel count,
     # window length and device are bound to the DAMR split/protocol.
-    config = {
-        "branches_group_embedding": "False_False",
-        "branch1_match_dimension": "none",
-        "branch2_match_dimension": "none",
-        "input_c": split.n_sensor, "output_c": split.n_sensor,
-        "d_model": args.d_model, "win_size": 60, "encoder_layers": 1,
-        "branch1_networks": ["fc_linear", "intra_fc_transformer", "multiscale_ts_attention"],
-        "branch2_networks": ["multiscale_conv1d", "inter_fc_transformer"],
-        "multiscale_kernel_size": [5],
-        "embedding_init": "normal", "device": device,
-        "memory_guided": "sinusoid", "temperature": args.temperature_mem,
-        "decoder_networks": ["linear"], "decoder_layers": 1,
-        "decoder_group_embedding": "False", "alpha": args.alpha,
-        "peak_lr": args.peak_lr, "end_lr": args.end_lr,
-        "weight_decay": args.weight_decay, "warmup_epoch": 0,
-        "num_epochs": args.epochs, "batch_size": args.batch_size,
-    }
+model_dim = split.n_sensor
+
+config = {
+    "branches_group_embedding": "False_False",
+    "branch1_match_dimension": "first",
+    "branch2_match_dimension": "first",
+    "input_c": split.n_sensor,
+    "output_c": split.n_sensor,
+    "d_model": model_dim,
+    "win_size": 60,
+    "encoder_layers": 1,
+    "branch1_networks": [
+        "fc_linear",
+        "intra_fc_transformer",
+        "multiscale_ts_attention"
+    ],
+    "branch2_networks": [
+        "multiscale_conv1d",
+        "inter_fc_transformer"
+    ],
+    "multiscale_kernel_size": [5],
+    "embedding_init": "normal",
+    "device": device,
+    "memory_guided": "sinusoid",
+    "temperature": args.temperature_mem,
+    "decoder_networks": ["linear"],
+    "decoder_layers": 1,
+    "decoder_group_embedding": "False",
+    "alpha": args.alpha,
+    "peak_lr": args.peak_lr,
+    "end_lr": args.end_lr,
+    "weight_decay": args.weight_decay,
+    "warmup_epoch": 0,
+    "num_epochs": args.epochs,
+    "batch_size": args.batch_size,
+}
     model = TransformerVar(config).to(device)
     optimizer = torch.optim.AdamW(
         filter(lambda p: p.requires_grad, model.parameters()),
