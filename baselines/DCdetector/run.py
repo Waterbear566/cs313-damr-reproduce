@@ -38,8 +38,8 @@ def parse_common(description):
     p.add_argument("--data_path", required=True)
     p.add_argument("--seed", type=int, default=16)
     p.add_argument("--device", default="cpu")
-    p.add_argument("--epochs", type=int, default=3)
-    p.add_argument("--batch_size", type=int, default=32)
+    p.add_argument("--epochs", type=int, default=None)
+    p.add_argument("--batch_size", type=int, default=None)
     p.add_argument("--lr", type=float, default=1e-4)
     p.add_argument("--exp", default="E3b")
     p.add_argument("--variant", default="official_source_adapted")
@@ -146,6 +146,29 @@ def main():
     parser.add_argument("--n_heads", type=int, default=1)
     parser.add_argument("--patch_sizes", type=int, nargs="+", default=None)
     args = parser.parse_args()
+
+    # Dataset-specific training presets from original DCdetector scripts.
+    presets = {
+        "PSM": {"epochs": 3, "batch_size": 256},
+        "MSL": {"epochs": 3, "batch_size": 64},
+        "SMD": {"epochs": 2, "batch_size": 256},
+    }
+
+    preset = presets[args.dataset]
+
+    # Keep explicit command-line arguments for smoke tests and overrides.
+    if args.epochs is None:
+        args.epochs = preset["epochs"]
+
+    if args.batch_size is None:
+        args.batch_size = preset["batch_size"]
+
+    print(
+        f"[CONFIG] dataset={args.dataset}, "
+        f"epochs={args.epochs}, "
+        f"batch_size={args.batch_size}",
+        flush=True
+    )
     # Original scripts use PSM [1,3,5], MSL [3,5], SMD [5,7].
     # DAMR fixes window=60; [5,7] is incompatible with 60, so SMD uses [5].
     patch_map = {"PSM": [1,3,5], "MSL": [3,5], "SMD": [5]}
