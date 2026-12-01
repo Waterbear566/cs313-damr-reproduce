@@ -14,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -122,7 +123,6 @@ def main():
         sys.modules["utils.dataplot"] = shim
     from model.Transformer import TransformerVar
     from model.loss_functions import EntropyLoss, GatheringLoss
-    from model.lr import PolynomialDecayLR
 
     device, split, train_loader, val_loader, test_loader, run_dir, csv_path = setup(args, MODEL_NAME)
     # Values below mirror the upstream main.py defaults. The input channel count,
@@ -168,43 +168,26 @@ def main():
         filter(lambda p: p.requires_grad, model.parameters()),
         lr=args.peak_lr, weight_decay=args.weight_decay
     )
-    total_updates = max(1, args.epochs * max(1, len(train_loader)))
-    scheduler = PolynomialDecayLR(
-        optimizer, warmup_updates=0, tot_updates=total_updates,
-        lr=args.peak_lr, end_lr=args.end_lr, power=1.0
-    )
     entropy_loss = EntropyLoss()
     gathering_loss = GatheringLoss(reduction="none", memto_framework=True)
 
     def score_fn(model_, x):
         result = model_(x, mode="test")
 
-    # Reconstruction error: one value per timestep.
-        rec = torch.nn.functional.mse_loss(
-        result["out"], x, reduction="none"
+        # Reconstruction error: one value per timestep (B x L).
+        rec = F.mse_loss(
+            x, result["out"], reduction="none"
         ).mean(dim=-1)
 
-    # Match the original MtsCID temperature-softmax operation.
-        latent = gathering_loss(
-        result["queries"], result["mem"]
+        # Latent anomaly score with original temperature-softmax.
+        latent = torch.softmax(
+            gathering_loss(result["queries"], result["mem"])
+            / args.temperature_mem,
+            dim=-1
         )
 
-        latent_score = torch.softmax(
-        latent / args.temperature_mem,
-        dim=-1
-        )
-
-        # Harmonic aggregation of reconstruction and latent scores.
-        eps = 1e-12
-        rec = rec.clamp_min(eps)
-        latent_score = latent_score.clamp_min(eps)
-
-        score = (
-        2.0 * rec * latent_score
-        / (rec + latent_score)
-        )
-
-        return score.mean(dim=-1)
+        # Normal-mean aggregation.
+        return rec * latent 
 
     for epoch in range(1, args.epochs + 1):
         t0 = time.time()
@@ -222,7 +205,6 @@ def main():
                 raise RuntimeError("MtsCID loss is NaN/Inf")
             loss.backward()
             optimizer.step()
-            scheduler.step()
             losses.append(float(loss.detach().cpu()))
         val_scores = infer_scores(model, val_loader, score_fn, device)
         test_scores = infer_scores(model, test_loader, score_fn, device)
@@ -232,7 +214,7 @@ def main():
                          val_scores=val_scores, runtime_s=time.time()-t0)
         save_epoch(model, optimizer, run_dir, epoch, args, split)
         print(f"[{MODEL_NAME}] epoch={epoch}/{args.epochs} loss={np.mean(losses):.10f} AUROC={m['auroc']:.4f} AUPRC={m['auprc']:.4f} F1={m['f1']:.4f}", flush=True)
-        print("[DONE]", run_dir)
+    print("[DONE]", run_dir)
 
 if __name__ == "__main__":
     main()
