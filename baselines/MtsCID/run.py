@@ -44,7 +44,6 @@ def parse_common(description):
     p.add_argument("--lr", type=float, default=1e-4)
     p.add_argument("--exp", default="E3b")
     p.add_argument("--variant", default="official_source_adapted")
-    p.add_argument("--d_model", type=int, default=256)
     p.add_argument("--e_layers", type=int, default=3)
     return p
 
