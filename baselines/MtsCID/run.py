@@ -130,38 +130,38 @@ def main():
     model_dim = split.n_sensor
 
     config = {
-    "branches_group_embedding": "False_False",
-    "branch1_match_dimension": "first",
-    "branch2_match_dimension": "first",
-    "input_c": split.n_sensor,
-    "output_c": split.n_sensor,
-    "d_model": model_dim,
-    "win_size": 60,
-    "encoder_layers": 1,
-    "branch1_networks": [
+        "branches_group_embedding": "False_False",
+        "branch1_match_dimension": "first",
+        "branch2_match_dimension": "first",
+        "input_c": split.n_sensor,
+        "output_c": split.n_sensor,
+        "d_model": model_dim,
+        "win_size": 60,
+        "encoder_layers": 1,
+        "branch1_networks": [
         "fc_linear",
         "intra_fc_transformer",
         "multiscale_ts_attention"
     ],
-    "branch2_networks": [
+        "branch2_networks": [
         "multiscale_conv1d",
         "inter_fc_transformer"
     ],
-    "multiscale_kernel_size": [5],
-    "embedding_init": "normal",
-    "device": device,
-    "memory_guided": "sinusoid",
-    "temperature": args.temperature_mem,
-    "decoder_networks": ["linear"],
-    "decoder_layers": 1,
-    "decoder_group_embedding": "False",
-    "alpha": args.alpha,
-    "peak_lr": args.peak_lr,
-    "end_lr": args.end_lr,
-    "weight_decay": args.weight_decay,
-    "warmup_epoch": 0,
-    "num_epochs": args.epochs,
-    "batch_size": args.batch_size,
+        "multiscale_kernel_size": [5],
+        "embedding_init": "normal",
+        "device": device,
+        "memory_guided": "sinusoid",
+        "temperature": args.temperature_mem,
+        "decoder_networks": ["linear"],
+        "decoder_layers": 1,
+        "decoder_group_embedding": "False",
+        "alpha": args.alpha,
+        "peak_lr": args.peak_lr,
+        "end_lr": args.end_lr,
+        "weight_decay": args.weight_decay,
+        "warmup_epoch": 0,
+        "num_epochs": args.epochs,
+        "batch_size": args.batch_size,
 }
     model = TransformerVar(config).to(device)
     optimizer = torch.optim.AdamW(
@@ -176,37 +176,37 @@ def main():
     entropy_loss = EntropyLoss()
     gathering_loss = GatheringLoss(reduction="none", memto_framework=True)
 
-def score_fn(model_, x):
-    result = model_(x, mode="test")
+    def score_fn(model_, x):
+        result = model_(x, mode="test")
 
     # Reconstruction error: one value per timestep.
-    rec = torch.nn.functional.mse_loss(
+        rec = torch.nn.functional.mse_loss(
         result["out"], x, reduction="none"
-    ).mean(dim=-1)
+        ).mean(dim=-1)
 
     # Match the original MtsCID temperature-softmax operation.
-    latent = gathering_loss(
+        latent = gathering_loss(
         result["queries"], result["mem"]
-    )
+        )
 
-    latent_score = torch.softmax(
+        latent_score = torch.softmax(
         latent / args.temperature_mem,
         dim=-1
-    )
+        )
 
-    # Harmonic aggregation of reconstruction and latent scores.
-    eps = 1e-12
-    rec = rec.clamp_min(eps)
-    latent_score = latent_score.clamp_min(eps)
+        # Harmonic aggregation of reconstruction and latent scores.
+        eps = 1e-12
+        rec = rec.clamp_min(eps)
+        latent_score = latent_score.clamp_min(eps)
 
-    score = (
+        score = (
         2.0 * rec * latent_score
         / (rec + latent_score)
-    )
+        )
 
-    return score.mean(dim=-1)
+        return score.mean(dim=-1)
 
-for epoch in range(1, args.epochs + 1):
+    for epoch in range(1, args.epochs + 1):
         t0 = time.time()
         model.train()
         losses = []
