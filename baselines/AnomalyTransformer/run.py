@@ -219,7 +219,7 @@ def main():
     # Avoid silently appending duplicate epoch rows if the same run is repeated.
     if os.path.exists(csv_path):
         import csv
-        with open(csv_path, newline="", encoding="utf-8") as f:
+        with open(csv_path, newline="", encoding="utf-8-sig") as f:
             rows = list(csv.DictReader(f))
         exists = any(
             row.get("model") == MODEL_NAME
