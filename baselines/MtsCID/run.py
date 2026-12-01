@@ -45,7 +45,7 @@ def parse_common(description):
     p.add_argument("--variant", default="official_source_adapted")
     p.add_argument("--d_model", type=int, default=256)
     p.add_argument("--e_layers", type=int, default=3)
-    p.add_argument("--temperature", type=float, default=50.0)
+    p.add_argument("--temperature_mem", type=float, default=0.1)
     return p
 
 def setup(args, model_name):
@@ -158,15 +158,35 @@ def main():
     entropy_loss = EntropyLoss()
     gathering_loss = GatheringLoss(reduction="none", memto_framework=True)
 
-    def score_fn(model_, x):
-        result = model_(x, mode="test")
-        rec = torch.nn.functional.mse_loss(result["out"], x, reduction="none").mean(dim=-1)
-        latent = gathering_loss(result["queries"], result["mem"])
-        # Upstream combines reconstruction and memory-gathering scores harmonically.
-        # harmonic_mean aggregation is implemented per time point, avoiding test labels.
-        rec_safe = rec.clamp_min(1e-12)
-        latent_safe = latent.clamp_min(1e-12)
-        return 2.0 * rec_safe * latent_safe / (rec_safe + latent_safe)
+def score_fn(model_, x):
+    result = model_(x, mode="test")
+
+    # Reconstruction error: one value per timestep.
+    rec = torch.nn.functional.mse_loss(
+        result["out"], x, reduction="none"
+    ).mean(dim=-1)
+
+    # Match the original MtsCID temperature-softmax operation.
+    latent = gathering_loss(
+        result["queries"], result["mem"]
+    )
+
+    latent_score = torch.softmax(
+        latent / args.temperature_mem,
+        dim=-1
+    )
+
+    # Harmonic aggregation of reconstruction and latent scores.
+    eps = 1e-12
+    rec = rec.clamp_min(eps)
+    latent_score = latent_score.clamp_min(eps)
+
+    score = (
+        2.0 * rec * latent_score
+        / (rec + latent_score)
+    )
+
+    return score.mean(dim=-1)
 
     for epoch in range(1, args.epochs + 1):
         t0 = time.time()
