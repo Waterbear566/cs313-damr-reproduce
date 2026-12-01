@@ -110,6 +110,17 @@ Mỗi lượt lấy **P99 validation score**, `np.quantile(..., 0.99, method="li
 
 Checkpoint, scaler, split và score gốc nằm trên các thư mục Drive (`CS313_Nhom5/hoang_khang/E3a` ở tài khoản 1; `NHK_GANF_TAI_KHOAN_2/E3a` ở tài khoản 2; `NHK_DeepSVDD_UPSTREAM/E3a` ở tài khoản đã chạy notebook DeepSVDD). Link chia sẻ gửi riêng trong nhóm, không commit lên repo. Không commit raw data, checkpoint `.pt`, score lớn hay thông tin đăng nhập.
 
+**Bản gộp cho nhóm (dùng cái này):** Drive chung CS313_Nhom5, `checkpoints/E3/E3a_checkpoints_45_runs.zip` (kèm `manifest_E3a.csv`). Chỉ gồm 45 lượt chính (5 model × PSM/MSL/SMD × seed 16/17/18); không có DeepSVDD bản cũ và lượt chạy dở.
+
+- Giải nén vào gốc repo → `checkpoints/E3/<Model>/<thư mục lượt chạy>/`, ví dụ `checkpoints/E3/ALOCC/ALOCC_PSM_seed16_20261123T040103_761904Z/`.
+- Tên thư mục và file theo script `colab_E3a`, khác mẫu chung `<dataset>_seed_<k>/model_last.pt`, `scores/epoch_XXX.npy`. Mỗi thư mục có:
+  - `checkpoint_last.pt`: trọng số epoch cuối (dict: `model_state_dict`, `model_config`, `run_config`; DeepSVDD thêm tâm `c`, GANF thêm graph `A`, ALOCC có cả R và D);
+  - `test_scores.csv`, `validation_scores.csv`: điểm bất thường từng window (cao = bất thường);
+  - `scaler.joblib`, `window_split.npz`, `metrics.csv`, `run_config.json`, `completed.json`.
+- `manifest_E3a.csv`: tra thư mục nào là model/dataset/seed nào, kèm SHA256 của từng checkpoint.
+- Tính lại AUROC từ score: `roc_auc_score(label, score)` trên `test_scores.csv`; phải khớp `results/E3_*.csv`.
+- E5/E6 nếu đọc theo mẫu chung thì cần map qua `manifest_E3a.csv` (hoặc báo Hoàng Khang để đổi cấu trúc).
+
 ## 9. Hạn chế đã biết
 
 - **PSM seed 17, ngưỡng P99 không ổn định.** MTGFlow, GANF, USAD và ALOCC chỉ đạt F1 1,8–2,8% và gắn cờ 0,3–0,4% window test, trong khi seed 16 và 18 đạt F1 khoảng 20–45% (trừ ALOCC). DeepSVDD không bị ảnh hưởng (F1 32%). Có thể khối validation 20% mà seed 17 chọn chứa vài window score cao, đẩy ngưỡng lên; chưa kiểm chứng. AUROC/AP không phụ thuộc ngưỡng nên không bị ảnh hưởng.
