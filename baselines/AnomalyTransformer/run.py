@@ -160,8 +160,8 @@ def main():
     parser.add_argument("--seed", type=int, default=16)
     parser.add_argument("--device", default="cuda:0")
     # Original PSM script uses 3 epochs, batch size 256, k=3 and lr=1e-4.
-    parser.add_argument("--epochs", type=int, default=3)
-    parser.add_argument("--batch_size", type=int, default=256)
+    parser.add_argument("--epochs", type=int, default=None)
+    parser.add_argument("--batch_size", type=int, default=None)
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--k", type=float, default=3.0)
     parser.add_argument("--temperature", type=float, default=50.0)
@@ -173,6 +173,29 @@ def main():
     parser.add_argument("--variant", default="full")
     parser.add_argument("--exp", default="E3")
     args = parser.parse_args()
+
+    # Dataset-specific training presets from original scripts.
+    presets = {
+        "PSM": {"epochs": 3, "batch_size": 256},
+        "MSL": {"epochs": 3, "batch_size": 256},
+        "SMD": {"epochs": 10, "batch_size": 256},
+    }
+
+    preset = presets[args.dataset]
+
+    # Preserve explicit command-line overrides for smoke tests.
+    if args.epochs is None:
+        args.epochs = preset["epochs"]
+
+    if args.batch_size is None:
+        args.batch_size = preset["batch_size"]
+
+    print(
+        f"[CONFIG] dataset={args.dataset}, "
+        f"epochs={args.epochs}, "
+        f"batch_size={args.batch_size}",
+        flush=True
+    )
 
     set_seed(args.seed)
     if args.device.startswith("cuda") and not torch.cuda.is_available():
@@ -280,8 +303,8 @@ def main():
             },
             os.path.join(run_dir, "model_last.pt"),
         )
-    # Match the original Anomaly Transformer LR decay:
-         # halve the learning rate after every epoch.
+         # Match the original Anomaly Transformer LR decay:
+         # Halve the learning rate after every epoch.
         for param_group in optimizer.param_groups:
             param_group["lr"] = args.lr * (0.5 ** (epoch - 1))
 
