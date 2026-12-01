@@ -38,13 +38,13 @@ def parse_common(description):
     p.add_argument("--data_path", required=True)
     p.add_argument("--seed", type=int, default=16)
     p.add_argument("--device", default="cpu")
-    p.add_argument("--epochs", type=int, default=3)
-    p.add_argument("--batch_size", type=int, default=32)
-    p.add_argument("--lr", type=float, default=1e-4)
+    p.add_argument("--epochs", type=int, default=None)
+    p.add_argument("--batch_size", type=int, default=None)
+    p.add_argument("--lr", type=float, default=None)
     p.add_argument("--exp", default="E3b")
     p.add_argument("--variant", default="official_source_adapted")
-    p.add_argument("--d_model", type=int, default=256)
-    p.add_argument("--e_layers", type=int, default=3)
+    p.add_argument("--d_model", type=int, default=None)
+    p.add_argument("--e_layers", type=int, default=None)
     p.add_argument("--temperature", type=float, default=50.0)
     return p
 
@@ -131,10 +131,66 @@ def score_fn(model, x):
 
 def main():
     parser = parse_common("TFMAE official-source adapter")
-    parser.add_argument("--seq_size", type=int, default=5)
-    parser.add_argument("--fr", type=float, default=0.4)
-    parser.add_argument("--tr", type=float, default=0.5)
+
+    parser.add_argument("--seq_size", type=int, default=None)
+    parser.add_argument("--fr", type=float, default=None)
+    parser.add_argument("--tr", type=float, default=None)
+
     args = parser.parse_args()
+
+    # Dataset-specific settings based on original TFMAE configs.
+    presets = {
+        "PSM": {
+            "epochs": 1,
+            "batch_size": 64,
+            "lr": 1e-4,
+            "d_model": 128,
+            "e_layers": 3,
+            "seq_size": 10,
+            "fr": 0.1,
+            "tr": 0.65,
+        },
+        "MSL": {
+            "epochs": 1,
+            "batch_size": 64,
+            "lr": 1e-4,
+            "d_model": 128,
+            "e_layers": 3,
+            "seq_size": 10,
+            "fr": 0.4,
+            "tr": 0.55,
+        },
+        "SMD": {
+            "epochs": 1,
+            "batch_size": 64,
+            "lr": 1e-4,
+            "d_model": 128,
+            "e_layers": 3,
+            "seq_size": 10,
+            "fr": 0.2,
+            "tr": 0.05,
+        },
+    }
+
+    preset = presets[args.dataset]
+
+    # Apply preset values only when no CLI override is provided.
+    for key, value in preset.items():
+        if getattr(args, key) is None:
+            setattr(args, key, value)
+
+    print(
+        f"[CONFIG] dataset={args.dataset}, "
+        f"epochs={args.epochs}, "
+        f"batch_size={args.batch_size}, "
+        f"lr={args.lr}, "
+        f"d_model={args.d_model}, "
+        f"e_layers={args.e_layers}, "
+        f"seq_size={args.seq_size}, "
+        f"fr={args.fr}, "
+        f"tr={args.tr}",
+        flush=True,
+    )
     from baselines.TFMAE._original_source.model.MTFAE import MTFA
     device, split, train_loader, val_loader, test_loader, run_dir, csv_path = setup(args, MODEL_NAME)
     # The original implementation uses module-global `device` in TemEnc.forward.
