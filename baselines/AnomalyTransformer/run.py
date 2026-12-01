@@ -282,8 +282,8 @@ def main():
         )
     # Match the original Anomaly Transformer LR decay:
          # halve the learning rate after every epoch.
-    for param_group in optimizer.param_groups:
-        param_group["lr"] = args.lr * (0.5 ** epoch)
+        for param_group in optimizer.param_groups:
+            param_group["lr"] = args.lr * (0.5 ** (epoch - 1))
 
     print("[DONE] Hoàn thành Anomaly Transformer.")
     print(f"[CSV] {csv_path}")
