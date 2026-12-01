@@ -120,14 +120,28 @@ def objective(series_list, prior_list):
 
 def score_fn(model, x):
     series, prior = model(x)
-    # Keep a scalar per input window. Do NOT softmax over time and average
-    # that same dimension: it collapses every sample to an almost constant.
+
     total = None
+
     for s, p in zip(series, prior):
         pn = normalized_prior(p)
-        symmetric_kl = kl_loss(s, pn) + kl_loss(pn, s)
-        per_window = symmetric_kl.reshape(symmetric_kl.shape[0], -1).mean(dim=1)
+
+        series_loss = kl_loss(s, pn.detach())
+        prior_loss = kl_loss(pn, s.detach())
+
+        # Original DCdetector: lower discrepancy receives
+        # higher anomaly probability after negative softmax.
+        discrepancy = series_loss + prior_loss
+
+        per_window = (-discrepancy).reshape(
+            discrepancy.shape[0], -1
+        )
+
+        # Keep the original negative-discrepancy direction.
+        per_window = torch.softmax(per_window, dim=-1).mean(dim=-1)
+
         total = per_window if total is None else total + per_window
+
     return total / max(1, len(series))
 
 def main():
