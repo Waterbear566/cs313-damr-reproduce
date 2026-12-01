@@ -127,9 +127,9 @@ def main():
     device, split, train_loader, val_loader, test_loader, run_dir, csv_path = setup(args, MODEL_NAME)
     # Values below mirror the upstream main.py defaults. The input channel count,
     # window length and device are bound to the DAMR split/protocol.
-model_dim = split.n_sensor
+    model_dim = split.n_sensor
 
-config = {
+    config = {
     "branches_group_embedding": "False_False",
     "branch1_match_dimension": "first",
     "branch2_match_dimension": "first",
@@ -206,7 +206,7 @@ def score_fn(model_, x):
 
     return score.mean(dim=-1)
 
-    for epoch in range(1, args.epochs + 1):
+for epoch in range(1, args.epochs + 1):
         t0 = time.time()
         model.train()
         losses = []
@@ -232,7 +232,7 @@ def score_fn(model_, x):
                          val_scores=val_scores, runtime_s=time.time()-t0)
         save_epoch(model, optimizer, run_dir, epoch, args, split)
         print(f"[{MODEL_NAME}] epoch={epoch}/{args.epochs} loss={np.mean(losses):.10f} AUROC={m['auroc']:.4f} AUPRC={m['auprc']:.4f} F1={m['f1']:.4f}", flush=True)
-    print("[DONE]", run_dir)
+        print("[DONE]", run_dir)
 
 if __name__ == "__main__":
     main()
