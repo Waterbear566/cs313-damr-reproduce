@@ -41,7 +41,7 @@ def parse_common(description):
     p.add_argument("--epochs", type=int, default=None)
     p.add_argument("--batch_size", type=int, default=None)
     p.add_argument("--lr", type=float, default=None)
-    p.add_argument("--exp", default="E3b")
+    p.add_argument("--exp", default="E3")
     p.add_argument("--variant", default="official_source_adapted")
     p.add_argument("--d_model", type=int, default=None)
     p.add_argument("--e_layers", type=int, default=None)
