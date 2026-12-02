@@ -171,7 +171,7 @@ def main():
     parser.add_argument("--d_ff", type=int, default=512)
     parser.add_argument("--dropout", type=float, default=0.0)
     parser.add_argument("--variant", default="full")
-    parser.add_argument("--exp", default="E3")
+    parser.add_argument("--exp", default="E3b")
     args = parser.parse_args()
 
     # Dataset-specific training presets from original scripts.
