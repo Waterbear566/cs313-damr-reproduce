@@ -4,6 +4,7 @@ torch==2.1.0
 lightning
 torchmetrics
 timm
+einops
 thop
 faiss-cpu  # hoặc faiss-gpu nếu cài qua conda
 numpy
