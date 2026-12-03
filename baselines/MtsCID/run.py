@@ -14,7 +14,6 @@ from pathlib import Path
 
 import numpy as np
 import torch
-import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -38,13 +37,12 @@ def parse_common(description):
     p.add_argument("--dataset", required=True, choices=["PSM", "MSL", "SMD"])
     p.add_argument("--data_path", required=True)
     p.add_argument("--seed", type=int, default=16)
-    p.add_argument("--device", default="cpu")
-    p.add_argument("--epochs", type=int, default=20)
-    p.add_argument("--batch_size", type=int, default=64)
-    p.add_argument("--lr", type=float, default=1e-4)
-    p.add_argument("--exp", default="E3")
+    p.add_argument("--device", default="cuda:0")  # [E3b] tự lùi về cpu nếu không có GPU
+    p.add_argument("--epochs", type=int, default=3)
+    p.add_argument("--batch_size", type=int, default=32)
+    p.add_argument("--exp", default="E3")  # [E3b] theo quy ước results/E3_<Tên>.csv, checkpoints/E3/
     p.add_argument("--variant", default="official_source_adapted")
-    p.add_argument("--e_layers", type=int, default=3)
+    p.add_argument("--d_model", type=int, default=256)
     return p
 
 def setup(args, model_name):
@@ -107,7 +105,15 @@ def main():
     parser.add_argument("--weight_decay", type=float, default=5e-5)
     parser.add_argument("--alpha", type=float, default=1.0)
     parser.add_argument("--temperature_mem", type=float, default=0.1)
+    # [E3b] test.sh gốc đặt d_model = số sensor (PSM 25, MSL 55, SMD 38).
+    parser.set_defaults(d_model=None, epochs=None, batch_size=None)
     args = parser.parse_args()
+    # [E3b] main.py gốc (ilwoof/MtsCID@5f94a7e): 20 epoch, batch 64; test.sh không đổi hai giá trị này.
+    PRESET = {ds: dict(epochs=20, batch_size=64) for ds in ("PSM", "MSL", "SMD")}
+    for _k, _v in PRESET[args.dataset].items():
+        if getattr(args, _k) is None:
+            setattr(args, _k, _v)
+    print(f"[CONFIG] " + " ".join(f"{_k}={getattr(args, _k)}" for _k in PRESET[args.dataset]), flush=True)
     # MtsCID's upstream imports assume the original project root is on sys.path.
     source_root = Path(__file__).resolve().parent / "_original_source"
     if not source_root.is_dir():
@@ -122,71 +128,51 @@ def main():
         sys.modules["utils.dataplot"] = shim
     from model.Transformer import TransformerVar
     from model.loss_functions import EntropyLoss, GatheringLoss
+    from model.lr import PolynomialDecayLR
 
     device, split, train_loader, val_loader, test_loader, run_dir, csv_path = setup(args, MODEL_NAME)
-    # Values below mirror the upstream main.py defaults. The input channel count,
-    # window length and device are bound to the DAMR split/protocol.
-    model_dim = split.n_sensor
-
+    # Values below mirror the upstream main.py defaults (match_dimension='first',
+    # d_model = input_c như test.sh). Window length và device theo protocol DAMR.
+    if args.d_model is None:
+        args.d_model = split.n_sensor
     config = {
         "branches_group_embedding": "False_False",
         "branch1_match_dimension": "first",
         "branch2_match_dimension": "first",
-        "input_c": split.n_sensor,
-        "output_c": split.n_sensor,
-        "d_model": model_dim,
-        "win_size": 60,
-        "encoder_layers": 1,
-        "branch1_networks": [
-        "fc_linear",
-        "intra_fc_transformer",
-        "multiscale_ts_attention"
-    ],
-        "branch2_networks": [
-        "multiscale_conv1d",
-        "inter_fc_transformer"
-    ],
+        "input_c": split.n_sensor, "output_c": split.n_sensor,
+        "d_model": args.d_model, "win_size": 60, "encoder_layers": 1,
+        "branch1_networks": ["fc_linear", "intra_fc_transformer", "multiscale_ts_attention"],
+        "branch2_networks": ["multiscale_conv1d", "inter_fc_transformer"],
         "multiscale_kernel_size": [5],
-        "embedding_init": "normal",
-        "device": device,
-        "memory_guided": "sinusoid",
-        "temperature": args.temperature_mem,
-        "decoder_networks": ["linear"],
-        "decoder_layers": 1,
-        "decoder_group_embedding": "False",
-        "alpha": args.alpha,
-        "peak_lr": args.peak_lr,
-        "end_lr": args.end_lr,
-        "weight_decay": args.weight_decay,
-        "warmup_epoch": 0,
-        "num_epochs": args.epochs,
-        "batch_size": args.batch_size,
-}
+        "embedding_init": "normal", "device": device,
+        "memory_guided": "sinusoid", "temperature": args.temperature_mem,
+        "decoder_networks": ["linear"], "decoder_layers": 1,
+        "decoder_group_embedding": "False", "alpha": args.alpha,
+        "peak_lr": args.peak_lr, "end_lr": args.end_lr,
+        "weight_decay": args.weight_decay, "warmup_epoch": 0,
+        "num_epochs": args.epochs, "batch_size": args.batch_size,
+    }
     model = TransformerVar(config).to(device)
     optimizer = torch.optim.AdamW(
         filter(lambda p: p.requires_grad, model.parameters()),
         lr=args.peak_lr, weight_decay=args.weight_decay
+    )
+    # [E3b] Giống solver.model_init() gốc: tot_updates = num_epochs * batch_size, và solver gốc
+    # KHÔNG gọi scheduler.step() nên lr giữ ở giá trị khởi tạo (~peak_lr) suốt quá trình train.
+    scheduler = PolynomialDecayLR(
+        optimizer, warmup_updates=0, tot_updates=args.epochs * args.batch_size,
+        lr=args.peak_lr, end_lr=args.end_lr, power=1.0
     )
     entropy_loss = EntropyLoss()
     gathering_loss = GatheringLoss(reduction="none", memto_framework=True)
 
     def score_fn(model_, x):
         result = model_(x, mode="test")
-
-        # Reconstruction error: one value per timestep (B x L).
-        rec = F.mse_loss(
-            x, result["out"], reduction="none"
-        ).mean(dim=-1)
-
-        # Latent anomaly score with original temperature-softmax.
-        latent = torch.softmax(
-            gathering_loss(result["queries"], result["mem"])
-            / args.temperature_mem,
-            dim=-1
-        )
-
-        # Normal-mean aggregation.
-        return rec * latent 
+        rec = torch.nn.functional.mse_loss(x, result["out"], reduction="none")  # B x L x C
+        # [E3b] Giống solver.test() gốc: latent_score = softmax(gathering / T, dim=-1),
+        # rồi harmonic_loss_compute(rec, latent, 'normal_mean') = rec.mean(-1) * latent.
+        latent = torch.softmax(gathering_loss(result["queries"], result["mem"]) / args.temperature_mem, dim=-1)  # B x L
+        return rec.mean(dim=-1) * latent
 
     for epoch in range(1, args.epochs + 1):
         t0 = time.time()

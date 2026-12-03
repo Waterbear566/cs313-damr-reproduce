@@ -16,6 +16,9 @@ class RevIN(nn.Module):
             self._init_params()
 
     def forward(self, x, mode:str):
+        if self.affine and self.affine_weight.device != x.device:
+            self.affine_weight = self.affine_weight.to(x.device)
+            self.affine_bias = self.affine_bias.to(x.device)
         if mode == 'norm':
             self._get_statistics(x)
             x = self._normalize(x)
@@ -25,9 +28,11 @@ class RevIN(nn.Module):
         return x
 
     def _init_params(self):
-        # Initialize trainable affine parameters.
-        self.affine_weight = nn.Parameter(torch.ones(self.num_features))
-        self.affine_bias = nn.Parameter(torch.zeros(self.num_features))
+        # initialize RevIN params: (C,)
+        self.affine_weight = torch.ones(self.num_features)
+        self.affine_bias = torch.zeros(self.num_features)
+        # [E3b] Bản gốc ép lên cuda:0; DCdetector tạo RevIN mới mỗi lần forward nên
+        # tham số được chuyển sang device của x trong forward() thay vì cố định.
 
     def _get_statistics(self, x):
         dim2reduce = tuple(range(1, x.ndim-1))
@@ -38,23 +43,15 @@ class RevIN(nn.Module):
     def _normalize(self, x):
         x = x - self.mean
         x = x / self.stdev
-
         if self.affine:
-            weight = self.affine_weight.to(device=x.device, dtype=x.dtype)
-            bias = self.affine_bias.to(device=x.device, dtype=x.dtype)
-            x = x * weight
-            x = x + bias
-
+            x = x * self.affine_weight
+            x = x + self.affine_bias
         return x
-
 
     def _denormalize(self, x):
         if self.affine:
-            weight = self.affine_weight.to(device=x.device, dtype=x.dtype)
-            bias = self.affine_bias.to(device=x.device, dtype=x.dtype)
-            x = x - bias
-            x = x / (weight + self.eps * self.eps)
-
+            x = x - self.affine_bias
+            x = x / (self.affine_weight + self.eps*self.eps)
         x = x * self.stdev
         x = x + self.mean
         return x
