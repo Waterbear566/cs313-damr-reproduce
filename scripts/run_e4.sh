@@ -19,6 +19,9 @@ declare -A VARIANT_FLAGS=(
   [wo_MSASB_L]="--adaptive_filter=False"                      # Bảng 3 "w/o MSASB(L)": bỏ bộ lọc cục bộ W_L trên F_filtered
   [fixed_tau_0.25]="--fixed_temp=0.25"                        # Bảng 4 "w/o α(τ)": tau = 0.25 cố định
   [wo_temp_multihead]="--num_heads=1 --fixed_temp=$TAU_NOTEMP" # Bảng 4 "w/o α(τ) & MPs": 1 head, tau cố định
+  # Không có trong VARIANTS mặc định: chỉ dùng cho E5 (Hình 5, "DAMR (single-scale)").
+  # Chạy: VARIANTS="single_scale" bash scripts/run_e4.sh PSM 0
+  [single_scale]="--msasb_heads=1"                            # MSASB 1 scale phổ thay vì 6
 )
 
 case $DATASET in        # learning rate tác giả dùng trong DAMR/run/run_*.sh

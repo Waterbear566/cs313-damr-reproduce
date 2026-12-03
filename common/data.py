@@ -72,6 +72,32 @@ class Split:
         return x.transpose(0, 2, 1) if layout == "TC" else x
 
 
+class TestNoise:
+    """E5: cộng nhiễu Gaussian vào chuỗi test ĐÃ chuẩn hóa của một *SegLoader (thuộc tính `.test`).
+
+    Z ~ N(0, 1) sinh một lần từ noise_seed trên cả chuỗi (trước khi cắt cửa sổ, nên các cửa sổ chồng nhau
+    thấy cùng một nhiễu), mức sigma nào cũng dùng sigma * Z. Cùng dataset và noise_seed thì mọi model
+    (DAMR và baseline) nhận đúng cùng một mảng nhiễu.
+
+        noise = TestNoise(split.test, noise_seed=0)
+        for sigma in (0, 0.5, 1):
+            noise.set(sigma)      # split.test trả về cửa sổ đã có nhiễu
+            ...
+        noise.reset()             # trả lại dữ liệu sạch
+    """
+
+    def __init__(self, seg_loader, noise_seed=0):
+        self.ds = seg_loader
+        self.clean = np.array(seg_loader.test, copy=True)
+        self.z = np.random.default_rng(noise_seed).standard_normal(self.clean.shape)
+
+    def set(self, sigma):
+        self.ds.test = self.clean if sigma == 0 else self.clean + sigma * self.z
+
+    def reset(self):
+        self.ds.test = self.clean
+
+
 def load_split(dataset, data_path, seed, win_size=WIN_SIZE, step=STEP, val_ratio=VAL_RATIO):
     from torch.utils.data import Subset
 

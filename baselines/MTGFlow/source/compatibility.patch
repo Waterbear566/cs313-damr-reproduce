@@ -1,0 +1,17 @@
+--- upstream/models/MTGFLOW.py
++++ compat/models/MTGFLOW.py
+@@ -1,11 +1,11 @@
+ 
+ #%%
+-from cgitb import reset
+-from turtle import forward, shape
++# Compatibility: unused cgitb import removed (Python 3.13).
++# Compatibility: unused turtle/Tk import removed (headless runtime).
+ from numpy import percentile
+ import torch.nn as nn
+ import torch.nn.functional as F
+-from models.NF import MAF
++from .NF import MAF  # isolated package; same upstream MAF
+ import torch
+ 
+ def interpolate(tensor, index, target_size, mode = 'nearest', dim = 0):

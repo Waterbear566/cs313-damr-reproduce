@@ -110,7 +110,7 @@ Link tải dữ liệu, code baseline và môi trường: [`docs/tai_nguyen.md`]
 | E3a | Nhóm A: DeepSVDD, ALOCC, USAD, GANF, MTGFlow | Bảng 2 | 45 | Hoàng Khang |
 | E3b | Nhóm B: Anomaly Transformer, DCdetector, TFMAE, MtsCID | Bảng 2 | 36 | Minh Hoàng |
 | E4 | Ablation: w/o MSASB, w/o MSASB(G), w/o MSASB(L), τ = 0.25 cố định, bỏ cả temperature và multi-head | Bảng 3, 4 | 45 (5 × 3 × 3) | Mạnh Hùng |
-| E5 | Nhiễu Gaussian trên tập test PSM | Hình 5 | 0 (dùng checkpoint) | Huy Khang |
+| E5 | Nhiễu Gaussian σ ∈ {0, 0.5, 1, 1.5, 2} trên tập test PSM: DAMR (full, single-scale, w/o MSASB), MtsCID, MTGFlow, Anomaly Transformer | Hình 5 | 3 (DAMR single-scale), còn lại dùng checkpoint | Huy Khang |
 | E6 | t-SNE trên MSL; độ tương đồng giữa các head trên PSM | Hình 3, Bảng 5 | 0 (dùng checkpoint) | Huy Khang |
 
 ### Chạy thí nghiệm

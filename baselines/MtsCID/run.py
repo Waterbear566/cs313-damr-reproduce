@@ -98,6 +98,81 @@ def save_epoch(model, optimizer, run_dir, epoch, args, split):
 
 MODEL_NAME = "MtsCID"
 
+
+def import_upstream():
+    """Nạp code gốc trong _original_source; trả về (TransformerVar, EntropyLoss, GatheringLoss, PolynomialDecayLR)."""
+    # MtsCID's upstream imports assume the original project root is on sys.path.
+    source_root = Path(__file__).resolve().parent / "_original_source"
+    if not source_root.is_dir():
+        raise FileNotFoundError(f"Missing original source folder: {source_root}")
+    if str(source_root) not in sys.path:
+        sys.path.insert(0, str(source_root))
+    # `model/` của MtsCID là namespace package (không có __init__.py), nên một module thường tên model.py ở bất kỳ
+    # đâu trên sys.path đều thắng nó. common.data chèn DAMR/ (có model.py, utils.py) vào sys.path, vì vậy khi import
+    # tạm bỏ mọi thư mục chứa model.py/utils.py rồi trả lại nguyên sys.path.
+    cached = sys.modules.get("model")
+    if cached is not None and str(source_root / "model") not in list(getattr(cached, "__path__", [])):
+        raise ImportError(f"Module 'model' đã được nạp từ {getattr(cached, '__file__', cached)}; "
+                          "nạp MtsCID trước code DAMR.")
+    saved_path = list(sys.path)
+    sys.path[:] = [p for p in sys.path if p == str(source_root) or not any(
+        os.path.isfile(os.path.join(p or ".", f)) for f in ("model.py", "utils.py"))]
+    # Transformer.py imports this plotting helper, but it is not used in forward().
+    # Some source archives omit dataplot.py; provide a no-op import shim only.
+    import types
+    if "utils.dataplot" not in sys.modules:
+        shim = types.ModuleType("utils.dataplot")
+        shim.plot_time_series_comparison = lambda *a, **k: None
+        sys.modules["utils.dataplot"] = shim
+    try:
+        from model.Transformer import TransformerVar
+        from model.loss_functions import EntropyLoss, GatheringLoss
+        from model.lr import PolynomialDecayLR
+    finally:
+        sys.path[:] = saved_path
+    return TransformerVar, EntropyLoss, GatheringLoss, PolynomialDecayLR
+
+
+def build_model(args, n_sensor, device):
+    """Dựng TransformerVar từ args (dùng cho train và cho E5 nạp lại checkpoint)."""
+    TransformerVar = import_upstream()[0]
+    # Values below mirror the upstream main.py defaults (match_dimension='first',
+    # d_model = input_c như test.sh). Window length và device theo protocol DAMR.
+    config = {
+        "branches_group_embedding": "False_False",
+        "branch1_match_dimension": "first",
+        "branch2_match_dimension": "first",
+        "input_c": n_sensor, "output_c": n_sensor,
+        "d_model": args.d_model, "win_size": 60, "encoder_layers": 1,
+        "branch1_networks": ["fc_linear", "intra_fc_transformer", "multiscale_ts_attention"],
+        "branch2_networks": ["multiscale_conv1d", "inter_fc_transformer"],
+        "multiscale_kernel_size": [5],
+        "embedding_init": "normal", "device": device,
+        "memory_guided": "sinusoid", "temperature": args.temperature_mem,
+        "decoder_networks": ["linear"], "decoder_layers": 1,
+        "decoder_group_embedding": "False", "alpha": args.alpha,
+        "peak_lr": args.peak_lr, "end_lr": args.end_lr,
+        "weight_decay": args.weight_decay, "warmup_epoch": 0,
+        "num_epochs": args.epochs, "batch_size": args.batch_size,
+    }
+    return TransformerVar(config).to(device)
+
+
+def make_score_fn(args):
+    """Điểm bất thường theo từng bước thời gian (B x L), như solver.test() gốc."""
+    GatheringLoss = import_upstream()[2]
+    gathering_loss = GatheringLoss(reduction="none", memto_framework=True)
+
+    def score_fn(model_, x):
+        result = model_(x, mode="test")
+        rec = torch.nn.functional.mse_loss(x, result["out"], reduction="none")  # B x L x C
+        # [E3b] Giống solver.test() gốc: latent_score = softmax(gathering / T, dim=-1),
+        # rồi harmonic_loss_compute(rec, latent, 'normal_mean') = rec.mean(-1) * latent.
+        latent = torch.softmax(gathering_loss(result["queries"], result["mem"]) / args.temperature_mem, dim=-1)  # B x L
+        return rec.mean(dim=-1) * latent
+    return score_fn
+
+
 def main():
     parser = parse_common("MtsCID official-source adapter")
     parser.add_argument("--peak_lr", type=float, default=2e-3)
@@ -114,45 +189,12 @@ def main():
         if getattr(args, _k) is None:
             setattr(args, _k, _v)
     print(f"[CONFIG] " + " ".join(f"{_k}={getattr(args, _k)}" for _k in PRESET[args.dataset]), flush=True)
-    # MtsCID's upstream imports assume the original project root is on sys.path.
-    source_root = Path(__file__).resolve().parent / "_original_source"
-    if not source_root.is_dir():
-        raise FileNotFoundError(f"Missing original source folder: {source_root}")
-    sys.path.insert(0, str(source_root))
-    # Transformer.py imports this plotting helper, but it is not used in forward().
-    # Some source archives omit dataplot.py; provide a no-op import shim only.
-    import types
-    if "utils.dataplot" not in sys.modules:
-        shim = types.ModuleType("utils.dataplot")
-        shim.plot_time_series_comparison = lambda *a, **k: None
-        sys.modules["utils.dataplot"] = shim
-    from model.Transformer import TransformerVar
-    from model.loss_functions import EntropyLoss, GatheringLoss
-    from model.lr import PolynomialDecayLR
+    _, EntropyLoss, _, PolynomialDecayLR = import_upstream()
 
     device, split, train_loader, val_loader, test_loader, run_dir, csv_path = setup(args, MODEL_NAME)
-    # Values below mirror the upstream main.py defaults (match_dimension='first',
-    # d_model = input_c như test.sh). Window length và device theo protocol DAMR.
     if args.d_model is None:
         args.d_model = split.n_sensor
-    config = {
-        "branches_group_embedding": "False_False",
-        "branch1_match_dimension": "first",
-        "branch2_match_dimension": "first",
-        "input_c": split.n_sensor, "output_c": split.n_sensor,
-        "d_model": args.d_model, "win_size": 60, "encoder_layers": 1,
-        "branch1_networks": ["fc_linear", "intra_fc_transformer", "multiscale_ts_attention"],
-        "branch2_networks": ["multiscale_conv1d", "inter_fc_transformer"],
-        "multiscale_kernel_size": [5],
-        "embedding_init": "normal", "device": device,
-        "memory_guided": "sinusoid", "temperature": args.temperature_mem,
-        "decoder_networks": ["linear"], "decoder_layers": 1,
-        "decoder_group_embedding": "False", "alpha": args.alpha,
-        "peak_lr": args.peak_lr, "end_lr": args.end_lr,
-        "weight_decay": args.weight_decay, "warmup_epoch": 0,
-        "num_epochs": args.epochs, "batch_size": args.batch_size,
-    }
-    model = TransformerVar(config).to(device)
+    model = build_model(args, split.n_sensor, device)
     optimizer = torch.optim.AdamW(
         filter(lambda p: p.requires_grad, model.parameters()),
         lr=args.peak_lr, weight_decay=args.weight_decay
@@ -164,15 +206,7 @@ def main():
         lr=args.peak_lr, end_lr=args.end_lr, power=1.0
     )
     entropy_loss = EntropyLoss()
-    gathering_loss = GatheringLoss(reduction="none", memto_framework=True)
-
-    def score_fn(model_, x):
-        result = model_(x, mode="test")
-        rec = torch.nn.functional.mse_loss(x, result["out"], reduction="none")  # B x L x C
-        # [E3b] Giống solver.test() gốc: latent_score = softmax(gathering / T, dim=-1),
-        # rồi harmonic_loss_compute(rec, latent, 'normal_mean') = rec.mean(-1) * latent.
-        latent = torch.softmax(gathering_loss(result["queries"], result["mem"]) / args.temperature_mem, dim=-1)  # B x L
-        return rec.mean(dim=-1) * latent
+    score_fn = make_score_fn(args)
 
     for epoch in range(1, args.epochs + 1):
         t0 = time.time()
