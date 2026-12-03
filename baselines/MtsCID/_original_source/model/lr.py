@@ -20,7 +20,7 @@ class PolynomialDecayLR(_LRScheduler):
         self.lr = lr
         self.end_lr = end_lr
         self.power = power
-        super(PolynomialDecayLR, self).__init__(optimizer, last_epoch)
+        super(PolynomialDecayLR, self).__init__(optimizer, last_epoch)  # [E3b] bỏ verbose: PyTorch mới không còn nhận
 
     def get_lr(self):
         if self._step_count <= self.warmup_updates:

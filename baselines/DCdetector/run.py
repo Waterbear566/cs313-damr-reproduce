@@ -37,11 +37,11 @@ def parse_common(description):
     p.add_argument("--dataset", required=True, choices=["PSM", "MSL", "SMD"])
     p.add_argument("--data_path", required=True)
     p.add_argument("--seed", type=int, default=16)
-    p.add_argument("--device", default="cpu")
-    p.add_argument("--epochs", type=int, default=None)
-    p.add_argument("--batch_size", type=int, default=None)
+    p.add_argument("--device", default="cuda:0")  # [E3b] tự lùi về cpu nếu không có GPU
+    p.add_argument("--epochs", type=int, default=3)
+    p.add_argument("--batch_size", type=int, default=32)
     p.add_argument("--lr", type=float, default=1e-4)
-    p.add_argument("--exp", default="E3")
+    p.add_argument("--exp", default="E3")  # [E3b] theo quy ước results/E3_<Tên>.csv, checkpoints/E3/
     p.add_argument("--variant", default="official_source_adapted")
     p.add_argument("--d_model", type=int, default=256)
     p.add_argument("--e_layers", type=int, default=3)
@@ -120,55 +120,33 @@ def objective(series_list, prior_list):
 
 def score_fn(model, x):
     series, prior = model(x)
-
+    # Keep a scalar per input window. Do NOT softmax over time and average
+    # that same dimension: it collapses every sample to an almost constant.
     total = None
-
     for s, p in zip(series, prior):
         pn = normalized_prior(p)
-
-        series_loss = kl_loss(s, pn.detach())
-        prior_loss = kl_loss(pn, s.detach())
-
-        discrepancy = series_loss + prior_loss
-
-        # Trung binh discrepancy trong tung cua so.
-        per_window = discrepancy.reshape(
-            discrepancy.shape[0], -1
-        ).mean(dim=-1)
-
+        symmetric_kl = kl_loss(s, pn) + kl_loss(pn, s)
+        per_window = symmetric_kl.reshape(symmetric_kl.shape[0], -1).mean(dim=1)
         total = per_window if total is None else total + per_window
-
-    # Doi dau sau khi da tong hop cac layer.
+    # [E3b] Solver gốc: metric = softmax(-series_loss - prior_loss), tức KL càng nhỏ
+    # thì càng bất thường. Bỏ softmax (xem trên) nhưng giữ dấu âm để thứ hạng khớp bản gốc.
     return -total / max(1, len(series))
 
 def main():
     parser = parse_common("DCdetector official-source adapter")
     parser.add_argument("--n_heads", type=int, default=1)
     parser.add_argument("--patch_sizes", type=int, nargs="+", default=None)
+    parser.set_defaults(epochs=None, batch_size=None)
     args = parser.parse_args()
-
-    # Dataset-specific training presets from original DCdetector scripts.
-    presets = {
-        "PSM": {"epochs": 3, "batch_size": 256},
-        "MSL": {"epochs": 3, "batch_size": 64},
-        "SMD": {"epochs": 2, "batch_size": 256},
-    }
-
-    preset = presets[args.dataset]
-
-    # Keep explicit command-line arguments for smoke tests and overrides.
-    if args.epochs is None:
-        args.epochs = preset["epochs"]
-
-    if args.batch_size is None:
-        args.batch_size = preset["batch_size"]
-
-    print(
-        f"[CONFIG] dataset={args.dataset}, "
-        f"epochs={args.epochs}, "
-        f"batch_size={args.batch_size}",
-        flush=True
-    )
+    # [E3b] Theo scripts/<dataset>.sh gốc (DAMO-DI-ML/KDD2023-DCdetector@9d107ca); các tham số
+    # khác (lr 1e-4, d_model 256, e_layers 3, n_heads 1) là mặc định main.py gốc.
+    PRESET = {"PSM": dict(epochs=3, batch_size=256),
+              "MSL": dict(epochs=3, batch_size=64),
+              "SMD": dict(epochs=2, batch_size=256)}
+    for _k, _v in PRESET[args.dataset].items():
+        if getattr(args, _k) is None:
+            setattr(args, _k, _v)
+    print(f"[CONFIG] " + " ".join(f"{_k}={getattr(args, _k)}" for _k in PRESET[args.dataset]), flush=True)
     # Original scripts use PSM [1,3,5], MSL [3,5], SMD [5,7].
     # DAMR fixes window=60; [5,7] is incompatible with 60, so SMD uses [5].
     patch_map = {"PSM": [1,3,5], "MSL": [3,5], "SMD": [5]}
@@ -199,9 +177,10 @@ def main():
             loss.backward()
             optimizer.step()
             losses.append(float(loss.detach().cpu()))
-        # Original DCdetector halves LR each epoch.
+        # [E3b] Gốc: adjust_learning_rate(opt, epoch0 + 1, lr) -> lr * 0.5**epoch0 sau mỗi
+        # epoch (epoch0 đếm từ 0), nên 3 epoch chạy ở lr, lr, lr/2. epoch ở đây đếm từ 1.
         for group in optimizer.param_groups:
-            group["lr"] = args.lr * (0.5 ** epoch)
+            group["lr"] = args.lr * (0.5 ** (epoch - 1))
         val_scores = infer_scores(model, val_loader, score_fn, device)
         test_scores = infer_scores(model, test_loader, score_fn, device)
         m = record_epoch(str(run_dir), str(csv_path), model=MODEL_NAME, variant=args.variant,

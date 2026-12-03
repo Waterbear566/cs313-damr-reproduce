@@ -159,7 +159,8 @@ def main():
     parser.add_argument("--data_path", required=True)
     parser.add_argument("--seed", type=int, default=16)
     parser.add_argument("--device", default="cuda:0")
-    # Original PSM script uses 3 epochs, batch size 256, k=3 and lr=1e-4.
+    # [E3b] Mặc định theo scripts/<dataset>.sh gốc (thuml/Anomaly-Transformer@b0ee470):
+    # PSM/MSL 3 epoch, SMD 10 epoch, batch 256. Truyền cờ để ghi đè.
     parser.add_argument("--epochs", type=int, default=None)
     parser.add_argument("--batch_size", type=int, default=None)
     parser.add_argument("--lr", type=float, default=1e-4)
@@ -173,29 +174,13 @@ def main():
     parser.add_argument("--variant", default="full")
     parser.add_argument("--exp", default="E3")
     args = parser.parse_args()
-
-    # Dataset-specific training presets from original scripts.
-    presets = {
-        "PSM": {"epochs": 3, "batch_size": 256},
-        "MSL": {"epochs": 3, "batch_size": 256},
-        "SMD": {"epochs": 10, "batch_size": 256},
-    }
-
-    preset = presets[args.dataset]
-
-    # Preserve explicit command-line overrides for smoke tests.
-    if args.epochs is None:
-        args.epochs = preset["epochs"]
-
-    if args.batch_size is None:
-        args.batch_size = preset["batch_size"]
-
-    print(
-        f"[CONFIG] dataset={args.dataset}, "
-        f"epochs={args.epochs}, "
-        f"batch_size={args.batch_size}",
-        flush=True
-    )
+    PRESET = {"PSM": dict(epochs=3, batch_size=256),
+              "MSL": dict(epochs=3, batch_size=256),
+              "SMD": dict(epochs=10, batch_size=256)}
+    for _k, _v in PRESET[args.dataset].items():
+        if getattr(args, _k) is None:
+            setattr(args, _k, _v)
+    print(f"[CONFIG] " + " ".join(f"{_k}={getattr(args, _k)}" for _k in PRESET[args.dataset]), flush=True)
 
     set_seed(args.seed)
     if args.device.startswith("cuda") and not torch.cuda.is_available():
@@ -261,6 +246,10 @@ def main():
         loss1, loss2 = train_one_epoch(
             model, train_loader, optimizer, device, args.k
         )
+        # [E3b] Giống solver gốc: adjust_learning_rate(opt, epoch0 + 1, lr) sau mỗi epoch
+        # -> lr * 0.5**epoch0, nên 3 epoch chạy ở lr, lr, lr/2. epoch ở đây đếm từ 1.
+        for group in optimizer.param_groups:
+            group["lr"] = args.lr * (0.5 ** (epoch - 1))
 
         # Validation contains only normal training windows; test is never used
         # for early stopping, threshold selection or hyperparameter tuning.
@@ -303,10 +292,6 @@ def main():
             },
             os.path.join(run_dir, "model_last.pt"),
         )
-         # Match the original Anomaly Transformer LR decay:
-         # Halve the learning rate after every epoch.
-        for param_group in optimizer.param_groups:
-            param_group["lr"] = args.lr * (0.5 ** (epoch - 1))
 
     print("[DONE] Hoàn thành Anomaly Transformer.")
     print(f"[CSV] {csv_path}")

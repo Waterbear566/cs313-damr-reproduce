@@ -1,0 +1,10 @@
+model,variant,dataset,seed,noise,epoch,auroc,auprc,f1,flagged_rate,runtime_s
+TFMAE,official_source_adapted,PSM,16,0,1,0.557139,0.384052,0.033263,0.007062,7.150
+TFMAE,official_source_adapted,PSM,17,0,1,0.494233,0.346887,0.037562,0.006607,7.192
+TFMAE,official_source_adapted,PSM,18,0,1,0.577314,0.399991,0.037868,0.010024,7.431
+TFMAE,official_source_adapted,MSL,16,0,1,0.447796,0.130424,0.025641,0.013981,4.297
+TFMAE,official_source_adapted,MSL,17,0,1,0.519919,0.155857,0.106097,0.037193,4.315
+TFMAE,official_source_adapted,MSL,18,0,1,0.541429,0.155310,0.113869,0.051717,4.260
+TFMAE,official_source_adapted,SMD,16,0,1,0.655915,0.192964,0.180882,0.024366,38.105
+TFMAE,official_source_adapted,SMD,17,0,1,0.643987,0.180777,0.178093,0.020752,37.419
+TFMAE,official_source_adapted,SMD,18,0,1,0.642528,0.235122,0.299987,0.036873,38.431

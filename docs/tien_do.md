@@ -1,6 +1,6 @@
 # Tiến độ và công việc – phần code (Nhóm 5)
 
-Cập nhật: 30/11/2026. File này dành cho những người làm code trong repo. Ai xong việc hoặc đổi trạng thái thì sửa file này trong PR của mình.
+Cập nhật: 03/12/2026. File này dành cho những người làm code trong repo. Ai xong việc hoặc đổi trạng thái thì sửa file này trong PR của mình.
 
 Ký hiệu: ✅ xong · 🟡 đang làm · ⬜ chưa bắt đầu · ⏸ đang chờ việc khác
 
@@ -9,8 +9,9 @@ Ký hiệu: ✅ xong · 🟡 đang làm · ⬜ chưa bắt đầu · ⏸ đang c
 ## Tóm tắt
 
 - **Đã xong:** dựng repo, README, quy ước kết quả, code ghi log cho E2, script chạy E2, notebook Kaggle, script kiểm tra dữ liệu, danh sách 11 điểm khác biệt giữa code và bài báo, E1 (thống kê dataset), E2 (DAMR gốc, seed 16–25), E3a (45 lượt baseline nhóm A, đã tính F1/flagged rate P99), E4 (ablation, seed 16–18).
-- **Chưa có:** E3b, E5, E6; script vẽ hình/bảng.
-- **Việc gấp nhất:** E3b; đưa `e4_outputs.zip` lên Drive chung `checkpoints/E4/`.
+- **E3b:** xong 36 lượt (4 baseline nhóm B × PSM/MSL/SMD × seed 16–18), đã gộp với E3a vào `results/summary_E3.csv`.
+- **Chưa có:** E5, E6; script vẽ hình/bảng.
+- **Việc gấp nhất:** E5, E6; đưa `e4_outputs.zip` và checkpoint/scores E3b lên Drive chung (`checkpoints/E4/`, `checkpoints/E3/`).
 
 ---
 
@@ -21,7 +22,7 @@ Ký hiệu: ✅ xong · 🟡 đang làm · ⬜ chưa bắt đầu · ⏸ đang c
 | E1 | Thống kê dataset (Bảng 1) | Hoàng Khang | 0 | ✅ | `results/E1_dataset_stats.csv`, `results/E1_missing_values_by_feature.csv` |
 | E2 | DAMR gốc, 3 dataset × 10 seed (16–25) | Mạnh Hùng, Huy Khang | 30 | ✅ | `results/E2_DAMR.csv` (16–25), bảng chính `E2_summary.csv` (16–18), `E2_summary_10seeds.csv`; seed 0, 1, 2 là thí nghiệm phụ. Checkpoint: Drive chung `checkpoints/E2/` (`e2_outputs_seeds16-25.zip`) |
 | E3a | DeepSVDD, ALOCC, USAD, GANF, MTGFlow | Hoàng Khang | 45 | ✅ | Epoch cuối; F1/flagged rate P99. DeepSVDD chính: `upstream_eval_bn`. Xem `docs/E3a_NHK_README.md`. Checkpoint: Drive chung `checkpoints/E3/E3a_checkpoints_45_runs.zip` |
-| E3b | Anomaly Transformer, DCdetector, TFMAE, MtsCID | Minh Hoàng | 36 | ⬜ | |
+| E3b | Anomaly Transformer, DCdetector, TFMAE, MtsCID | Minh Hoàng | 36 | ✅ | `results/E3_{AnomalyTransformer,DCdetector,TFMAE,MtsCID}.csv`, bảng gộp E3a + E3b `results/summary_E3.csv`. Epoch cuối; F1/flagged rate P99. Cách chạy và kiểm tra: [`E3b_huong_dan_ket_qua.md`](E3b_huong_dan_ket_qua.md). Checkpoint/scores: cần đưa lên Drive chung `checkpoints/E3/` |
 | E4 | Ablation (5 biến thể) | Mạnh Hùng, Huy Khang | 45 | ✅ | `results/E4_DAMR_ablation.csv`, `E4_summary.csv` (seed 16–18); nhận xét ở [`E4_ket_qua.md`](E4_ket_qua.md). Checkpoint: `e4_outputs.zip` (cần đưa lên Drive chung `checkpoints/E4/`) |
 | E5 | Nhiễu Gaussian trên PSM | Huy Khang | 0 | ⏸ | Checkpoint E2 ở Drive `checkpoints/E2/`; chờ E3, E4 |
 | E6 | t-SNE trên MSL, độ tương đồng giữa các head | Huy Khang | 0 | 🟡 | Có thể bắt đầu khi checkpoint E2 (seed 16–25) lên Drive `checkpoints/E2/` |
@@ -52,8 +53,10 @@ Tổng cộng khoảng 135 lần train. Cần ước lượng thời gian sau kh
 - [ ] Review PR của Mạnh Hùng và người làm E3b
 
 ### Lê Minh Hoàng – E3b
-- [ ] Đưa 4 baseline nhóm B vào `baselines/<tên>/` theo `baselines/README.md` và mẫu `baselines/_template/`
-- [ ] Ghi môi trường riêng (nếu có) vào `baselines/<tên>/README.md`
+- [x] Đưa 4 baseline nhóm B vào `baselines/<tên>/` theo `baselines/README.md` và mẫu `baselines/_template/` (PR #13)
+- [x] Ghi nguồn, commit repo gốc và chỗ khác bản gốc vào `baselines/<tên>/README.md`
+- [x] Chạy đủ 36 lượt, tổng hợp `results/summary_E3.csv`
+- [ ] Đưa checkpoint/scores E3b lên Drive chung `checkpoints/E3/`
 
 ### Võ Huy Khang – chạy cùng E2/E4, E5, E6, đối chiếu số liệu
 - [ ] Chạy cùng E2 và E4 để chia tải GPU
