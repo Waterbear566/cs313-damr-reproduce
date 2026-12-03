@@ -40,12 +40,9 @@ def parse_common(description):
     p.add_argument("--device", default="cuda:0")  # [E3b] tự lùi về cpu nếu không có GPU
     p.add_argument("--epochs", type=int, default=3)
     p.add_argument("--batch_size", type=int, default=32)
-    p.add_argument("--lr", type=float, default=1e-4)
     p.add_argument("--exp", default="E3")  # [E3b] theo quy ước results/E3_<Tên>.csv, checkpoints/E3/
     p.add_argument("--variant", default="official_source_adapted")
     p.add_argument("--d_model", type=int, default=256)
-    p.add_argument("--e_layers", type=int, default=3)
-    p.add_argument("--temperature", type=float, default=50.0)
     return p
 
 def setup(args, model_name):

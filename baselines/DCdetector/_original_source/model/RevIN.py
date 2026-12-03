@@ -33,7 +33,6 @@ class RevIN(nn.Module):
         self.affine_bias = torch.zeros(self.num_features)
         # [E3b] Bản gốc ép lên cuda:0; DCdetector tạo RevIN mới mỗi lần forward nên
         # tham số được chuyển sang device của x trong forward() thay vì cố định.
-        
 
     def _get_statistics(self, x):
         dim2reduce = tuple(range(1, x.ndim-1))

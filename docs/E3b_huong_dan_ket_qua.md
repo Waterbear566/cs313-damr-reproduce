@@ -178,11 +178,13 @@ print(s.pivot_table(index="model", columns="dataset", values="AUROC", aggfunc="f
 
 ## 6. Nộp
 
-1. **Commit vào PR E3b:** 4 file `results/E3_<Model>.csv` của E3b và `results/summary_E3.csv`. Không commit
+1. **Commit vào PR E3b:** 4 file `results/E3_<Model>.csv` của E3b, `results/summary_E3.csv` và `results/manifest_E3b.csv`. Không commit
    `results/smoke_*.csv`, `checkpoints/`, `*.pt`, log hay dữ liệu.
-2. **Đưa lên Drive chung** `CS313_Nhom5/checkpoints/E3/`: một file zip cho E3b, ví dụ `E3b_checkpoints_36_runs.zip`,
-   gồm `checkpoints/E3/{AnomalyTransformer,DCdetector,TFMAE,MtsCID}/` (có `scores/` và `model_last.pt`) và `logs/E3_*.log`.
+2. **Đưa lên Drive chung** `CS313_Nhom5/checkpoints/E3/`: file `E3b_checkpoints_36_runs.zip` do mục 5 của notebook tạo,
+   gồm `checkpoints/E3/{AnomalyTransformer,DCdetector,TFMAE,MtsCID}/` (có `scores/` và **`model_last.pt`**, cần cho E5),
+   `logs/E3_*.log` và `manifest_E3b.csv` (mỗi lượt một dòng, có SHA256 của checkpoint để kiểm tra sau khi tải).
    Giữ nguyên cấu trúc thư mục như trong repo để E5/E6 giải nén vào gốc repo là dùng được ngay. Làm theo `DOC_TRUOC.txt`.
+   Nếu đã lỡ tải output thiếu `.pt`: mở lại bản Kaggle đã Save, tab **Output** vẫn giữ toàn bộ `/kaggle/working`.
 3. **Cập nhật** hàng E3b trong `docs/tien_do.md`: trạng thái ✅, đường dẫn CSV, vị trí zip trên Drive, commit code đã chạy.
 4. Ghi vào README từng model những chỗ khác repo gốc mà ảnh hưởng tới số liệu: window 60 (bản gốc 100),
    patch SMD của DCdetector là `[5]` (bản gốc `[5,7]`), cách gộp điểm theo window, có hay không có LR scheduler.
