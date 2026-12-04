@@ -20,4 +20,4 @@
 python baselines/ALOCC/run.py --dataset PSM --seed 0
 ```
 
-Kết quả: `results/E3_ALOCC.csv`, điểm ở `checkpoints/E3/ALOCC/<variant>/<dataset>_seed_<k>/`.
+Kết quả: `results/E3/E3_ALOCC.csv`, điểm ở `checkpoints/E3/ALOCC/<variant>/<dataset>_seed_<k>/`.

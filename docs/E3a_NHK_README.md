@@ -8,7 +8,7 @@ Bàn giao thống kê dữ liệu (E1) và kết quả 5 baseline nhóm A (E3a):
 
 | Hạng mục | Trạng thái |
 |---|---|
-| E1: thống kê PSM/MSL/SMD | Hoàn tất (`results/E1_*.csv`, `configs/data_manifest_MSL_SMD.json` đã có trong repo) |
+| E1: thống kê PSM/MSL/SMD | Hoàn tất (`results/E1/E1_*.csv`, `configs/data_manifest_MSL_SMD.json` đã có trong repo) |
 | E3a: 45 lượt AUROC/AP | Hoàn tất; checkpoint, scaler, split, score lớn giữ trên Drive |
 | DeepSVDD | Bảng chính dùng `upstream_eval_bn` (đúng hành vi BatchNorm code gốc), chạy lại 26/11/2026. Bản cũ `mtgflow_repo_cnn_no_pretrain` giữ làm tham khảo |
 | Threshold | **Nhóm đã chốt P99 validation (26/11/2026)** |
@@ -23,11 +23,11 @@ PR này cập nhật `results/`, thêm `configs/`, `scripts/`, `docs/`, code Col
 
 | File | Nội dung |
 |---|---|
-| `results/E3_MTGFlow.csv`, `E3_GANF.csv`, `E3_USAD.csv`, `E3_ALOCC.csv` | 9 dòng mỗi file (3 dataset × 3 seed), epoch cuối, đủ 11 cột chung kể cả `f1`, `flagged_rate` |
-| `results/E3_DeepSVDD.csv` | 9 dòng `upstream_eval_bn` (bảng chính) + 9 dòng `mtgflow_repo_cnn_no_pretrain` (tham khảo, F1 để trống) |
-| `results/E3a_thresholds_P99.csv` | Ngưỡng P99 từng lượt, số window validation/test, SHA256 score |
-| `results/E3a_run_inventory.csv` | Đường dẫn Drive của 45 lượt chính (không phải link tải trực tiếp) |
-| `results/E3a_score_audit.csv` | AUROC/AP tính lại từ score đã lưu, khớp 45/45 với số đã báo cáo |
+| `results/E3/E3_MTGFlow.csv`, `E3_GANF.csv`, `E3_USAD.csv`, `E3_ALOCC.csv` | 9 dòng mỗi file (3 dataset × 3 seed), epoch cuối, đủ 11 cột chung kể cả `f1`, `flagged_rate` |
+| `results/E3/E3_DeepSVDD.csv` | 9 dòng `upstream_eval_bn` (bảng chính) + 9 dòng `mtgflow_repo_cnn_no_pretrain` (tham khảo, F1 để trống) |
+| `results/E3/audit/E3a_thresholds_P99.csv` | Ngưỡng P99 từng lượt, số window validation/test, SHA256 score |
+| `results/E3/audit/E3a_run_inventory.csv` | Đường dẫn Drive của 45 lượt chính (không phải link tải trực tiếp) |
+| `results/E3/audit/E3a_score_audit.csv` | AUROC/AP tính lại từ score đã lưu, khớp 45/45 với số đã báo cáo |
 | `configs/E3a_threshold_policy_P99.json` | Định nghĩa ngưỡng P99, phạm vi kiểm tra và giới hạn |
 | `baselines/<tên>/colab_E3a/*.py` | Code Colab đã dùng chạy E3a (không phải CLI độc lập, xem mục 3) |
 | `scripts/e3a_merge_p99_colab.py` | Ô Colab gộp 36 lượt cũ + 9 lượt DeepSVDD mới và tính F1/flagged rate P99 |
@@ -37,7 +37,7 @@ PR này cập nhật `results/`, thêm `configs/`, `scripts/`, `docs/`, code Col
 
 Tên notebook gốc: TK1 = `NHK_code (10).ipynb` (bản `(11)` có các ô giống hệt); TK2 = `Untitled0 (1).ipynb`, ô khôi phục nạp định nghĩa từ `NHK_code (9).ipynb`; notebook DeepSVDD = `SVDD (1).ipynb`.
 
-Tổng hợp mean ± std: `python scripts/summarize.py results/E3_*.csv` (bảng chính lấy dòng `last`).
+Tổng hợp mean ± std: `python scripts/summarize.py results/E3/E3_*.csv` (bảng chính lấy dòng `last`).
 Bảng chính chỉ lấy selection=last; riêng DeepSVDD chỉ lấy
 variant=upstream_eval_bn. Biến thể mtgflow_repo_cnn_no_pretrain
 chỉ để tham khảo, không cộng vào 45 lượt chính.
@@ -101,7 +101,7 @@ Schema kết quả:
 Mỗi lượt lấy **P99 validation score**, `np.quantile(..., 0.99, method="linear")`; test score **lớn hơn** ngưỡng mới được dự đoán bất thường. Giá trị ngưỡng khác nhau giữa các lượt vì thang score khác nhau, nhưng quy tắc percentile giống nhau cho mọi model. Định nghĩa trùng `threshold_from_val` và `compute_metrics` trong `common/metrics.py`.
 
 - Không dùng nhãn test để chọn ngưỡng; P99 không bảo đảm flagged rate hay FPR trên test bằng 1%.
-- F1/flagged rate tính từ `validation_scores.csv` và `test_scores.csv` đã lưu trong từng lượt, bằng CPU, không train lại. Script đọc lại score và kiểm tra AUROC/AP khớp với số đã báo cáo trước khi tính (`results/E3a_score_audit.csv`).
+- F1/flagged rate tính từ `validation_scores.csv` và `test_scores.csv` đã lưu trong từng lượt, bằng CPU, không train lại. Script đọc lại score và kiểm tra AUROC/AP khớp với số đã báo cáo trước khi tính (`results/E3/audit/E3a_score_audit.csv`).
 - MSL chỉ có 1165 window validation, nên P99 dựa vào khoảng 12 score cao nhất; ngưỡng MSL kém ổn định hơn PSM (2648) và SMD (14167).
 - Ngưỡng P95 trước đây chỉ là đề xuất, nay không dùng; file P95 giữ làm lịch sử.
 - Validation lấy từ file train, vốn không có nhãn bất thường. Window validation mang nhãn −1 (không có nhãn gốc), nên không có window nhãn 1 nào. Như mọi phương pháp, ngưỡng giả định dữ liệu train là bình thường.
@@ -118,7 +118,7 @@ Checkpoint, scaler, split và score gốc nằm trên các thư mục Drive (`CS
   - `test_scores.csv`, `validation_scores.csv`: điểm bất thường từng window (cao = bất thường);
   - `scaler.joblib`, `window_split.npz`, `metrics.csv`, `run_config.json`, `completed.json`.
 - `manifest_E3a.csv`: tra thư mục nào là model/dataset/seed nào, kèm SHA256 của từng checkpoint.
-- Tính lại AUROC từ score: `roc_auc_score(label, score)` trên `test_scores.csv`; phải khớp `results/E3_*.csv`.
+- Tính lại AUROC từ score: `roc_auc_score(label, score)` trên `test_scores.csv`; phải khớp `results/E3/E3_*.csv`.
 - E5/E6 nếu đọc theo mẫu chung thì cần map qua `manifest_E3a.csv` (hoặc báo Hoàng Khang để đổi cấu trúc).
 
 ## 9. Hạn chế đã biết

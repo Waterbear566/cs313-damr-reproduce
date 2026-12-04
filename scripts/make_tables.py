@@ -1,10 +1,10 @@
 """Dựng các bảng còn lại của bài báo (ngoài Bảng 2, xem make_table2.py) từ kết quả của nhóm.
 
-    Bảng 1  thống kê dataset              <- results/E1_dataset_stats.csv
-    Bảng 3  ablation MSASB                <- results/E2_summary.csv + results/E4_summary.csv
-    Bảng 4  ablation temperature / head   <- results/E2_summary.csv + results/E4_summary.csv
+    Bảng 1  thống kê dataset              <- results/E1/E1_dataset_stats.csv
+    Bảng 3  ablation MSASB                <- results/E2/E2_summary.csv + results/E4/E4_summary.csv
+    Bảng 4  ablation temperature / head   <- results/E2/E2_summary.csv + results/E4/E4_summary.csv
     Bảng 5  cosine giữa các head (PSM)    <- results/E6/<selection>/head_similarity_psm/
-    Bảng 8  ngưỡng tần số θ đã học       <- results/E2_theta.csv (chạy scripts/extract_theta.py trước)
+    Bảng 8  ngưỡng tần số θ đã học       <- results/E2/E2_theta.csv (chạy scripts/extract_theta.py trước)
     Hình 3  silhouette t-SNE (MSL, phụ)   <- results/E6/<selection>/tsne_msl/tsne_summary.csv
 
 Cách dùng (từ gốc repo):
@@ -19,7 +19,7 @@ import os
 import statistics
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-OUT = os.path.join(ROOT, "figures")
+OUT = os.path.join(ROOT, "figures", "tables")
 SELECTIONS = ["last", "best_test"]
 DATASETS = ["SWaT", "WADI", "PSM", "MSL", "SMD"]
 HEADER = "Sinh tự động bởi `scripts/make_tables.py`. SWaT, WADI: nhóm không có dữ liệu."
@@ -101,7 +101,7 @@ def ranked_cells(vals, keys, cols, fmt, digits=1, paper=None):
 
 # ---------------------------------------------------------------- Bảng 1
 def table1():
-    rows = {(r["dataset"], r["split"]): r for r in read_csv("results", "E1_dataset_stats.csv")}
+    rows = {(r["dataset"], r["split"]): r for r in read_csv("results", "E1", "E1_dataset_stats.csv")}
     paper = {r["dataset"]: r for r in read_csv("configs", "paper_table1.csv")}
     header = ["Dataset", "#Dims", "#Train", "#Test", "Anomaly (%)"]
     body, cmp_rows = [], []
@@ -119,7 +119,7 @@ def table1():
         cmp_rows.append([d] + [f"{o} ({c})" for o, c in zip(ours, p_cells)])
     md = "\n".join([
         "# Bảng 1 tái hiện – Thống kê dataset", "", HEADER,
-        "Nguồn: `results/E1_dataset_stats.csv`, số bài báo: `configs/paper_table1.csv`. "
+        "Nguồn: `results/E1/E1_dataset_stats.csv`, số bài báo: `configs/paper_table1.csv`. "
         "Tỉ lệ bất thường tính trên tập test.", "",
         "## Số liệu của nhóm", "",
         md_table(header, body), "",
@@ -134,7 +134,7 @@ def table1():
 def load_ablation(selection):
     vals, seeds = {}, set()
     for name in ("E2_summary.csv", "E4_summary.csv"):
-        for r in read_csv("results", name):
+        for r in read_csv("results", name[:2], name):
             if r["model"] == "DAMR" and r["selection"] == selection and r["noise"] == "0":
                 key = (r["variant"], r["dataset"])
                 if key in vals:
@@ -178,7 +178,7 @@ def ablation_table(num, rows, title, selection):
         delta_rows.append([name] + ds)
     md = "\n".join([
         f"# Bảng {num} tái hiện – {title}, AUROC (%), selection = `{selection}`", "", HEADER,
-        f"Nguồn: `results/E2_summary.csv` (dòng DAMR) và `results/E4_summary.csv`. "
+        f"Nguồn: `results/E2/E2_summary.csv` (dòng DAMR) và `results/E4/E4_summary.csv`. "
         f"Mean ± std trên seed {', '.join(sorted(seeds))}. In đậm: cao nhất; gạch chân: cao thứ hai.", "",
         "## Kết quả của nhóm", "",
         md_table(header, [[n] + md_ours[k] for k, n in rows]), "",
@@ -274,7 +274,7 @@ def table8():
     """θ của mỗi checkpoint = trung bình 6 scale; rồi mean ± std giữa các seed.
     Dùng seed 16–18 nếu đủ checkpoint, nếu không thì tạm dùng seed 0–2 (ghi rõ trong bảng)."""
     theta = {}
-    for r in read_csv("results", "E2_theta.csv"):
+    for r in read_csv("results", "E2", "E2_theta.csv"):
         theta.setdefault((r["dataset"], r["selection"], r["seed"]), []).append(float(r["theta"]))
     paper = {r["dataset"]: float(r["theta"]) for r in read_csv("configs", "paper_table8.csv")}
 
@@ -319,7 +319,7 @@ def table8():
             "`scripts/extract_theta.py` và script này để thay bằng seed 16–18." if fallback else "")
     md = "\n".join([
         "# Bảng 8 tái hiện – Ngưỡng tần số θ đã học", "", HEADER,
-        "Nguồn: `results/E2_theta.csv` (trích từ checkpoint E2 bằng `scripts/extract_theta.py`), "
+        "Nguồn: `results/E2/E2_theta.csv` (trích từ checkpoint E2 bằng `scripts/extract_theta.py`), "
         "số bài báo: `configs/paper_table8.csv`.",
         "θ (`threshold_param` của MSASB) khởi tạo bằng 1,0, mỗi scale phổ một giá trị. θ của một checkpoint "
         "là trung bình 6 scale, rồi lấy mean ± std giữa các seed.", "",

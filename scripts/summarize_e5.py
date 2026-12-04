@@ -1,8 +1,8 @@
 """Bảng E5: AUROC (và AUPRC, F1) mean ± std trên seed theo từng mức nhiễu, đặt cạnh số đọc từ Hình 5 bài báo.
 
 Cách dùng (từ gốc repo):
-    python scripts/summarize_e5.py                                   # results/E5_noise.csv -> results/E5_summary.csv
-    python scripts/summarize_e5.py results/E5_noise_best.csv --out results/E5_summary_best.csv
+    python scripts/summarize_e5.py                                   # results/E5/E5_noise.csv -> results/E5/E5_summary.csv
+    python scripts/summarize_e5.py results/E5/E5_noise_best.csv --out results/E5/E5_summary_best.csv
 
 Mỗi (model, variant, dataset, noise, seed) trong CSV E5 chỉ có MỘT dòng (một checkpoint), nên không chọn epoch;
 cột `epochs` ghi epoch của checkpoint. Thêm cột `drop_auroc` = AUROC(sigma) − AUROC(0) để đọc độ bền.
@@ -34,9 +34,9 @@ def read_fig5(path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("csv", nargs="*", default=[os.path.join(ROOT, "results", "E5_noise.csv")])
+    ap.add_argument("csv", nargs="*", default=[os.path.join(ROOT, "results", "E5", "E5_noise.csv")])
     ap.add_argument("--paper", default=os.path.join(ROOT, "configs", "paper_fig5.csv"))
-    ap.add_argument("--out", default=os.path.join(ROOT, "results", "E5_summary.csv"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "results", "E5", "E5_summary.csv"))
     args = ap.parse_args()
 
     rows = read_rows(args.csv)

@@ -45,10 +45,10 @@ Nhóm chạy lại **đúng code công bố**, không chỉnh sửa hay cải ti
 ├── data/                 # dữ liệu thô và đã xử lý (KHÔNG commit)
 ├── scripts/              # script chạy thí nghiệm và tiền xử lý
 ├── common/               # hàm dùng chung: chia dữ liệu, cửa sổ, metric
-├── results/              # file CSV kết quả (có commit)
+├── results/              # CSV kết quả theo thí nghiệm: results/E1/ … results/E6/ (xem results/README.md)
 ├── logs/                 # log huấn luyện (KHÔNG commit file lớn)
 ├── checkpoints/          # checkpoint mô hình (KHÔNG commit)
-├── figures/              # hình và bảng sinh từ results/ (PDF/SVG)
+├── figures/              # tables/ (bảng .md/.tex) và plots/ (hình), sinh từ results/ (xem figures/README.md)
 ├── docs/                 # ghi chú: khác biệt code–paper, giải thích kết quả lệch
 └── README.md
 ```
@@ -79,7 +79,7 @@ pip install -r requirements.txt
 | CUDA | 12.1 | 13.0 |
 | GPU | 8 × A30 | 1 × T4 |
 
-Danh sách gói đầy đủ lúc chạy: `results/environment_kaggle.txt` (E2–E4), `results/environment_kaggle_E5.txt` (E5), `results/environment_kaggle_E6.txt` (E6).
+Danh sách gói đầy đủ lúc chạy: `results/environment/environment_kaggle.txt` (E2–E4), `results/environment/environment_kaggle_E5.txt` (E5), `results/environment/environment_kaggle_E6.txt` (E6).
 
 ---
 
@@ -138,7 +138,7 @@ Learning rate tác giả dùng cho từng dataset: PSM `1e-4`, MSL `5e-4`, SMD `
 
 **Tổng hợp kết quả E1–E6:** [`docs/tong_hop_E1_E6.md`](docs/tong_hop_E1_E6.md).
 
-**Bảng kết quả theo kiểu bài báo** (Bảng 1–5 và 8, Markdown và LaTeX trong `figures/`): chạy `python scripts/make_table2.py` và `python scripts/make_tables.py` từ gốc repo. Hai lệnh chỉ đọc CSV trong `results/` và `configs/`, không cần GPU. Mô tả từng bảng, cách đọc và lưu ý khi đưa vào báo cáo: [`docs/bang_ket_qua.md`](docs/bang_ket_qua.md).
+**Bảng kết quả theo kiểu bài báo** (Bảng 1–5 và 8, Markdown và LaTeX trong `figures/tables/`): chạy `python scripts/make_table2.py` và `python scripts/make_tables.py` từ gốc repo. Hai lệnh chỉ đọc CSV trong `results/` và `configs/`, không cần GPU. Mô tả từng bảng, cách đọc và lưu ý khi đưa vào báo cáo: [`docs/bang_ket_qua.md`](docs/bang_ket_qua.md).
 
 **Chạy E2 bằng script của nhóm** (seed 16, 17, 18, learning rate theo tác giả, có ghi log mở rộng; `SEEDS="16 17 ... 25" bash scripts/run_e2.sh ...` để chạy 10 seed):
 
@@ -155,7 +155,7 @@ Script bật các cờ nhóm thêm vào `main.py` (mặc định đều tắt, n
 | `--variant` | Tên biến thể, ghi vào cột `variant` của CSV |
 | `--results_csv` | Ghi mỗi epoch một dòng vào CSV chung |
 
-Kết quả: `results/E2_DAMR.csv`, log ở `logs/E2_<dataset>_seed<k>.log`, checkpoint ở `checkpoints/E2/<dataset>_seed_<k>/saved_models/` (`model.pt` = epoch tốt nhất theo test như code gốc, `model_last.pt` = epoch cuối).
+Kết quả: `results/E2/E2_DAMR.csv`, log ở `logs/E2_<dataset>_seed<k>.log`, checkpoint ở `checkpoints/E2/<dataset>_seed_<k>/saved_models/` (`model.pt` = epoch tốt nhất theo test như code gốc, `model_last.pt` = epoch cuối).
 
 **Trên Kaggle:** mở `notebooks/stage1_kaggle_smoke.ipynb`, chọn GPU T4 và bật Internet. Notebook cài thư viện, tự tìm dữ liệu trong `/kaggle/input`, kiểm tra định dạng (`scripts/check_data.py`), chạy PSM 1 epoch và ước lượng tổng thời gian. Chạy E2 thật bằng `notebooks/e2_kaggle_run.ipynb` ở chế độ **Save & Run All (Commit)**; kết quả nằm trong `e2_outputs.zip` ở tab Output.
 

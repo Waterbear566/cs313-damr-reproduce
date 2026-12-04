@@ -3,9 +3,9 @@
 Chạy 26/11/2026 trên Kaggle (T4), 5 biến thể × 3 dataset × seed 16, 17, 18, 40 epoch, đúng siêu tham số E2
 (`scripts/run_e4.sh`). Đủ 45 lần chạy × 40 epoch = 1800 dòng.
 
-- Dữ liệu từng epoch: `results/E4_DAMR_ablation.csv`
-- Tổng hợp: `results/E4_summary.csv` (`python scripts/summarize.py results/E4_DAMR_ablation.csv`, đã chạy lại và khớp)
-- Bản `full` lấy từ E2 (`results/E2_summary.csv`, seed 16–18)
+- Dữ liệu từng epoch: `results/E4/E4_DAMR_ablation.csv`
+- Tổng hợp: `results/E4/E4_summary.csv` (`python scripts/summarize.py results/E4/E4_DAMR_ablation.csv`, đã chạy lại và khớp)
+- Bản `full` lấy từ E2 (`results/E2/E2_summary.csv`, seed 16–18)
 - Thời gian train: PSM ≈ 0.6 giờ, MSL ≈ 0.5 giờ, SMD ≈ 4.4 giờ (tổng 15 lần chạy mỗi dataset)
 
 ## AUROC (%), mean ± std trên 3 seed

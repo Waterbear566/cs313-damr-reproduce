@@ -22,4 +22,4 @@ Bài báo: *Multivariate Time Series Anomaly Detection by Capturing Coarse-Grain
 ```powershell
 python baselines/MtsCID/run.py --dataset PSM --data_path DAMR/data/psm --seed 16
 ```
-Mặc định `--device cuda:0` (tự lùi về CPU nếu không có GPU), `--exp E3` → `results/E3_MtsCID.csv`, `checkpoints/E3/MtsCID/`. Cần `einops`.
+Mặc định `--device cuda:0` (tự lùi về CPU nếu không có GPU), `--exp E3` → `results/E3/E3_MtsCID.csv`, `checkpoints/E3/MtsCID/`. Cần `einops`.

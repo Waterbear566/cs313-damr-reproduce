@@ -1,7 +1,7 @@
 # Bảng 4 tái hiện – Ablation adaptive temperature và multi-head, AUROC (%), selection = `last`
 
 Sinh tự động bởi `scripts/make_tables.py`. SWaT, WADI: nhóm không có dữ liệu.
-Nguồn: `results/E2_summary.csv` (dòng DAMR) và `results/E4_summary.csv`. Mean ± std trên seed 16 17 18. In đậm: cao nhất; gạch chân: cao thứ hai.
+Nguồn: `results/E2/E2_summary.csv` (dòng DAMR) và `results/E4/E4_summary.csv`. Mean ± std trên seed 16 17 18. In đậm: cao nhất; gạch chân: cao thứ hai.
 
 ## Kết quả của nhóm
 

@@ -1,8 +1,8 @@
 """Bỏ các dòng kết quả cũ trước khi chạy lại, để CSV (chỉ ghi nối) không bị trộn dòng cũ với dòng mới.
 
 Cách dùng (từ gốc repo):
-    python scripts/clear_results.py results/E5_noise.csv                          # bỏ mọi dòng
-    python scripts/clear_results.py results/E4_DAMR_ablation.csv --where variant=single_scale dataset=PSM
+    python scripts/clear_results.py results/E5/E5_noise.csv                          # bỏ mọi dòng
+    python scripts/clear_results.py results/E4/E4_DAMR_ablation.csv --where variant=single_scale dataset=PSM
 
 Bản cũ được giữ ở <file>.bak (ghi đè bản .bak trước đó). File không tồn tại thì bỏ qua.
 """

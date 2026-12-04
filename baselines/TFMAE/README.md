@@ -27,4 +27,4 @@ Chung: 1 epoch, batch 64, lr 1e-4, d_model 128, e_layers 3, seq_size 10. Window 
 ```powershell
 python baselines/TFMAE/run.py --dataset PSM --data_path DAMR/data/psm --seed 16
 ```
-Mặc định `--device cuda:0` (tự lùi về CPU nếu không có GPU), `--exp E3` → `results/E3_TFMAE.csv`, `checkpoints/E3/TFMAE/`.
+Mặc định `--device cuda:0` (tự lùi về CPU nếu không có GPU), `--exp E3` → `results/E3/E3_TFMAE.csv`, `checkpoints/E3/TFMAE/`.

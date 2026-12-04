@@ -11,7 +11,7 @@ Cách dùng (từ gốc repo, cần checkpoint E2 trong checkpoints/E2/ hoặc f
     python scripts/extract_theta.py --seeds 16 17 18
     python scripts/extract_theta.py --zip download/e2_outputs_seeds16-25.zip   # đọc thẳng từ zip
 
-Output: results/E2_theta.csv, mỗi dòng một (dataset, seed, checkpoint, block, scale).
+Output: results/E2/E2_theta.csv, mỗi dòng một (dataset, seed, checkpoint, block, scale).
 """
 import argparse
 import csv
@@ -80,7 +80,7 @@ def main():
     ap.add_argument("--zip", nargs="*", default=[],
                     help="Đọc thêm checkpoint thẳng từ file zip output Kaggle (vd. e2_outputs_seeds16-25.zip), "
                          "không cần giải nén. Đường dẫn trong zip: checkpoints/E2/<DS>_seed_<s>/saved_models/*.pt")
-    ap.add_argument("--out", default=os.path.join(ROOT, "results", "E2_theta.csv"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "results", "E2", "E2_theta.csv"))
     args = ap.parse_args()
 
     zips = [zipfile.ZipFile(p) for p in args.zip]

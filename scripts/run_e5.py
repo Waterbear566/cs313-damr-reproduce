@@ -19,8 +19,8 @@ Cách dùng (chạy từ gốc repo, sau khi giải nén checkpoint từ Drive v
   python scripts/run_e5.py --runs checkpoints/E4/PSM_wo_MSASB_seed_1{6,7,8} --device cuda:0
 
 Kết quả:
-  results/E5_noise.csv                 một dòng cho mỗi (checkpoint, sigma), schema chung, cột noise = sigma
-                                       (--ckpt best ghi vào results/E5_noise_best.csv)
+  results/E5/E5_noise.csv                 một dòng cho mỗi (checkpoint, sigma), schema chung, cột noise = sigma
+                                       (--ckpt best ghi vào results/E5/E5_noise_best.csv)
   checkpoints/E5/DAMR/<run>_<ckpt>/scores/  điểm test từng mức nhiễu (epoch_XXX_noise<sigma>.npy), labels, val
 """
 import argparse
@@ -150,13 +150,13 @@ def main():
     p.add_argument("--data_path", default="", help="Ghi đè data_path lưu trong checkpoint")
     p.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
     p.add_argument("--results_csv", default="",
-                   help="Mặc định results/E5_noise.csv (--ckpt last) hoặc results/E5_noise_best.csv (--ckpt best)")
+                   help="Mặc định results/E5/E5_noise.csv (--ckpt last) hoặc results/E5/E5_noise_best.csv (--ckpt best)")
     p.add_argument("--out_dir", default=os.path.join(ROOT, "checkpoints", "E5"))
     opt = p.parse_args()
     opt.noise = [int(s) if float(s).is_integer() else s for s in opt.noise]  # tên file _noise1 thay vì _noise1.0
     if not opt.results_csv:  # best và last tách file: mỗi (run, sigma) chỉ một dòng, summarize_e5 không phải chọn epoch
         name = "E5_noise.csv" if opt.ckpt == "last" else "E5_noise_best.csv"
-        opt.results_csv = os.path.join(ROOT, "results", name)
+        opt.results_csv = os.path.join(ROOT, "results", "E5", name)
 
     device = torch.device(opt.device)
     for run_dir in opt.runs:

@@ -1,6 +1,6 @@
 """Dựng bảng so sánh kiểu Bảng 2 bài báo (AUROC %, mean ± std trên seed) từ kết quả của nhóm.
 
-Đọc results/E2_summary.csv (DAMR) và results/summary_E3.csv (9 baseline), lấy đúng biến thể
+Đọc results/E2/E2_summary.csv (DAMR) và results/E3/E3_summary.csv (9 baseline), lấy đúng biến thể
 dùng cho bảng chính, in đậm số cao nhất và gạch chân số cao thứ hai mỗi cột (giống bài báo).
 
 Cách dùng (từ gốc repo):
@@ -44,13 +44,13 @@ ROWS = [
     ("DAMR", "DAMR (Ours)", "–"),
 ]
 DATASETS = ["SWaT", "WADI", "PSM", "MSL", "SMD"]
-SUMMARIES = ["E2_summary.csv", "summary_E3.csv"]
+SUMMARIES = ["E2_summary.csv", "E3_summary.csv"]
 
 
 def load_ours(selection):
     vals = {}
     for name in SUMMARIES:
-        with open(os.path.join(ROOT, "results", name), newline="", encoding="utf-8") as f:
+        with open(os.path.join(ROOT, "results", name[:2], name), newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
                 if (r["selection"] == selection and r["noise"] == "0"
                         and VARIANT.get(r["model"]) == r["variant"]):
@@ -105,7 +105,7 @@ def markdown(vals, paper, selection):
     lines = [
         f"# Bảng 2 tái hiện – AUROC (%), selection = `{selection}`",
         "",
-        "Sinh tự động bởi `scripts/make_table2.py` từ `results/E2_summary.csv` và `results/summary_E3.csv`.",
+        "Sinh tự động bởi `scripts/make_table2.py` từ `results/E2/E2_summary.csv` và `results/E3/E3_summary.csv`.",
         f"Mean ± std (ddof = 1) trên seed {', '.join(seeds)}. In đậm: cao nhất; gạch chân: cao thứ hai.",
         "SWaT, WADI: nhóm không có dữ liệu.",
         "",
@@ -148,7 +148,7 @@ def latex(vals, selection):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--selection", choices=["last", "best_test"], nargs="+", default=["last", "best_test"])
-    ap.add_argument("--out-dir", default=os.path.join(ROOT, "figures"))
+    ap.add_argument("--out-dir", default=os.path.join(ROOT, "figures", "tables"))
     args = ap.parse_args()
 
     paper = load_paper()

@@ -1,7 +1,7 @@
 # Bảng 1 tái hiện – Thống kê dataset
 
 Sinh tự động bởi `scripts/make_tables.py`. SWaT, WADI: nhóm không có dữ liệu.
-Nguồn: `results/E1_dataset_stats.csv`, số bài báo: `configs/paper_table1.csv`. Tỉ lệ bất thường tính trên tập test.
+Nguồn: `results/E1/E1_dataset_stats.csv`, số bài báo: `configs/paper_table1.csv`. Tỉ lệ bất thường tính trên tập test.
 
 ## Số liệu của nhóm
 
