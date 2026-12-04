@@ -1,0 +1,6 @@
+dataset,n_features,n_train,n_test,anomaly_rate_pct,source
+SWaT,51,495000,449919,12.1,Bảng 1
+WADI,123,967680,172801,5.7,Bảng 1
+PSM,25,132481,87841,27.8,Bảng 1
+MSL,55,58317,73729,10.4,Bảng 1
+SMD,38,708405,708420,4.2,Bảng 1

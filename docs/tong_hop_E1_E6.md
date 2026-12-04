@@ -33,7 +33,7 @@ Cập nhật: 04/12/2026. Tài liệu này tóm tắt những gì repo đã làm
 | | Hình 3 (silhouette t-SNE, bổ sung) | `table_tsne_<sel>` |
 | `python scripts/make_table2.py` | Bảng 2 | `table2_<sel>` |
 
-`<sel>` là `last` (chính) hoặc `best_test` (phụ).
+`<sel>` là `last` (chính) hoặc `best_test` (phụ). Mô tả chi tiết từng bảng: `docs/bang_ket_qua.md`.
 
 ## E1 – Thống kê dataset (Bảng 1)
 
@@ -152,7 +152,7 @@ Bản bỏ temperature và multi-head tách lớp tốt hơn bản full ở cả
 | Head 2 – Head 3 | 0,037 ± 0,085 | 0,012 ± 0,164 |
 
 - Cosine giữa mọi cặp head gần 0 và đổi dấu tùy seed, tức các head cho embedding khác nhau rõ. Kết luận này đúng cả ở epoch 40, không phải do trọng số gần khởi tạo.
-- Chưa so được với Bảng 5 vì số của bảng này chưa có trong `configs/paper_results.csv`.
+- Bảng 5 bài báo trên PSM ghi 0,44 / 0,45 / 0,67 (`configs/paper_table5.csv`), cao hơn nhiều so với số của nhóm. Tuy vậy bài báo không nói cách tính, nên hai bên có thể không cùng định nghĩa (xem `docs/bang_ket_qua.md`). Cả hai cùng kết luận các head không trùng nhau.
 
 ## Điểm cần lưu ý khi viết báo cáo
 

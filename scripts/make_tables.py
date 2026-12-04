@@ -101,18 +101,29 @@ def ranked_cells(vals, keys, cols, fmt, digits=1, paper=None):
 # ---------------------------------------------------------------- Bảng 1
 def table1():
     rows = {(r["dataset"], r["split"]): r for r in read_csv("results", "E1_dataset_stats.csv")}
+    paper = {r["dataset"]: r for r in read_csv("configs", "paper_table1.csv")}
     header = ["Dataset", "#Dims", "#Train", "#Test", "Anomaly (%)"]
-    body = []
+    body, cmp_rows = [], []
     for d in DATASETS:
+        p = paper[d]
+        p_cells = [p["n_features"], f"{int(p['n_train']):,}", f"{int(p['n_test']):,}",
+                   f"{float(p['anomaly_rate_pct']):.1f}"]
         if (d, "test") not in rows:
+            cmp_rows.append([d] + [f"– ({c})" for c in p_cells])
             continue
         tr, te = rows[(d, "train")], rows[(d, "test")]
-        body.append([d, te["n_features"], f"{int(tr['n_points']):,}", f"{int(te['n_points']):,}",
-                     f"{float(te['anomaly_rate_pct']):.2f}"])
+        ours = [te["n_features"], f"{int(tr['n_points']):,}", f"{int(te['n_points']):,}",
+                f"{float(te['anomaly_rate_pct']):.2f}"]
+        body.append([d] + ours)
+        cmp_rows.append([d] + [f"{o} ({c})" for o, c in zip(ours, p_cells)])
     md = "\n".join([
         "# Bảng 1 tái hiện – Thống kê dataset", "", HEADER,
-        "Nguồn: `results/E1_dataset_stats.csv`. Tỉ lệ bất thường tính trên tập test.", "",
-        md_table(header, body), ""])
+        "Nguồn: `results/E1_dataset_stats.csv`, số bài báo: `configs/paper_table1.csv`. "
+        "Tỉ lệ bất thường tính trên tập test.", "",
+        "## Số liệu của nhóm", "",
+        md_table(header, body), "",
+        "## Đối chiếu với bài báo (số bài báo trong ngoặc)", "",
+        md_table(header, cmp_rows), ""])
     tex = tex_table("Thống kê dataset (tỉ lệ bất thường tính trên tập test).", "tab:table1",
                     header, [[c.replace(",", "{,}") for c in r] for r in body], "lrrrr")
     write("table1", md, tex)
@@ -200,19 +211,25 @@ def table5(selection):
                 + [f"{float(final[p][m]):.3f}{pm}{float(final[p][s]):.3f}" for m, s, _ in cols]
                 for p in PAIRS]
 
-    header = ["Cặp head"] + [c for _, _, c in cols]
+    paper = {r["head_pair"]: float(r["similarity"]) for r in read_csv("configs", "paper_table5.csv")
+             if r["dataset"] == "PSM"}
+    header = ["Cặp head"] + [c for _, _, c in cols] + ["Bài báo (PSM)"]
+    md_rows = [r + [f"{paper[p]:.2f}"] for r, p in zip(rows("±"), PAIRS)]
+    tex_rows = [r + [f"{paper[p]:.2f}"] for r, p in zip(rows("$\\pm$"), PAIRS)]
     md = "\n".join([
         f"# Bảng 5 tái hiện – Cosine giữa embedding các head trên PSM, selection = `{selection}`", "",
         "Sinh tự động bởi `scripts/make_tables.py` từ "
         f"`results/E6/{selection}/head_similarity_psm/final_head_ablation.csv`.",
         f"Mean ± std giữa các seed ({seeds}); mỗi seed lấy trung bình trên mọi cửa sổ test. "
         "Cột Normal/Anomaly chỉ tính trên cửa sổ có nhãn tương ứng.",
-        "Chưa có số bài báo để đối chiếu (Bảng 5 chưa có trong `configs/paper_results.csv`).", "",
-        md_table(header, rows("±")), ""])
+        "Cột cuối: số bài báo (Bảng 5, `configs/paper_table5.csv`). Bài báo không nói cách tính "
+        "(theo từng cửa sổ hay trên embedding trung bình), nên hai cột có thể không cùng định nghĩa; "
+        "xem `docs/bang_ket_qua.md`.", "",
+        md_table(header, md_rows), ""])
     sel_tex = selection.replace("_", "\\_")
     tex = tex_table(f"Cosine giữa embedding các head trên PSM, mean $\\pm$ std trên {len(seeds.split())} seed "
                     f"(checkpoint: {sel_tex}).", f"tab:table5_{selection}", header,
-                    rows("$\\pm$"), "lccc")
+                    tex_rows, "lcccc")
     write(f"table5_{selection}", md, tex)
 
 
