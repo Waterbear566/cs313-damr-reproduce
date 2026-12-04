@@ -1,0 +1,47 @@
+[
+  {
+    "seed": 16,
+    "checkpoint_file": "model.pt",
+    "e2_checkpoint": "checkpoints/E2/MSL_seed_16/saved_models/model.pt",
+    "e4_checkpoint": "checkpoints/E4/MSL_wo_temp_multihead_seed_16/saved_models/model.pt",
+    "e2_checkpoint_epoch": 18,
+    "e4_checkpoint_epoch": 37,
+    "n_test_windows": 7367,
+    "n_tsne_points": 3000,
+    "normal_points": 2597,
+    "anomaly_points": 403,
+    "perplexity": 30.0,
+    "plot": "seed_16/E6_MSL_tsne_comparison_seed_16.png",
+    "interpretation": "Hai panel fit t-SNE độc lập; không so sánh trực tiếp tọa độ/khoảng cách giữa hai panel."
+  },
+  {
+    "seed": 17,
+    "checkpoint_file": "model.pt",
+    "e2_checkpoint": "checkpoints/E2/MSL_seed_17/saved_models/model.pt",
+    "e4_checkpoint": "checkpoints/E4/MSL_wo_temp_multihead_seed_17/saved_models/model.pt",
+    "e2_checkpoint_epoch": 12,
+    "e4_checkpoint_epoch": 11,
+    "n_test_windows": 7367,
+    "n_tsne_points": 3000,
+    "normal_points": 2597,
+    "anomaly_points": 403,
+    "perplexity": 30.0,
+    "plot": "seed_17/E6_MSL_tsne_comparison_seed_17.png",
+    "interpretation": "Hai panel fit t-SNE độc lập; không so sánh trực tiếp tọa độ/khoảng cách giữa hai panel."
+  },
+  {
+    "seed": 18,
+    "checkpoint_file": "model.pt",
+    "e2_checkpoint": "checkpoints/E2/MSL_seed_18/saved_models/model.pt",
+    "e4_checkpoint": "checkpoints/E4/MSL_wo_temp_multihead_seed_18/saved_models/model.pt",
+    "e2_checkpoint_epoch": 16,
+    "e4_checkpoint_epoch": 26,
+    "n_test_windows": 7367,
+    "n_tsne_points": 3000,
+    "normal_points": 2597,
+    "anomaly_points": 403,
+    "perplexity": 30.0,
+    "plot": "seed_18/E6_MSL_tsne_comparison_seed_18.png",
+    "interpretation": "Hai panel fit t-SNE độc lập; không so sánh trực tiếp tọa độ/khoảng cách giữa hai panel."
+  }
+]

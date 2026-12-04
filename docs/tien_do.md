@@ -11,9 +11,9 @@ Ký hiệu: ✅ xong · 🟡 đang làm · ⬜ chưa bắt đầu · ⏸ đang c
 - **Đã xong:** dựng repo, README, quy ước kết quả, code ghi log cho E2, script chạy E2, notebook Kaggle, script kiểm tra dữ liệu, danh sách 11 điểm khác biệt giữa code và bài báo, E1 (thống kê dataset), E2 (DAMR gốc, seed 16–25), E3a (45 lượt baseline nhóm A, đã tính F1/flagged rate P99), E4 (ablation, seed 16–18), E5 (nhiễu Gaussian trên PSM).
 - **E3b:** xong 36 lượt (4 baseline nhóm B × PSM/MSL/SMD × seed 16–18), đã gộp với E3a vào `results/summary_E3.csv`.
 - **E5:** đã chạy trên Kaggle (03/12/2026), kết quả và nhận xét ở [`E5_ket_qua.md`](E5_ket_qua.md).
-- **E6:** PR #16, đã review 04/12/2026 (yêu cầu sửa: lỗi import khi chạy script, dùng `model_last.pt` thay cho checkpoint chọn theo test).
+- **E6:** PR #16 đã sửa theo review và chạy lại Kaggle với `model_last.pt` (04/12/2026). Kết quả chính `results/E6/last/`, bảng phụ `results/E6/best_test/`, nhận xét ở [`E6_README.md`](E6_README.md). Chờ review lại để merge.
 - **Chưa có:** script vẽ hình/bảng.
-- **Việc gấp nhất:** E6; đưa `e4_outputs.zip` và `e5_outputs.zip` lên Drive chung (`checkpoints/E4/`, `checkpoints/E5/`).
+- **Việc gấp nhất:** review và merge PR #16 (E6); đưa `e4_outputs.zip` và `e5_outputs.zip` lên Drive chung (`checkpoints/E4/`, `checkpoints/E5/`).
 
 ---
 
@@ -27,7 +27,7 @@ Ký hiệu: ✅ xong · 🟡 đang làm · ⬜ chưa bắt đầu · ⏸ đang c
 | E3b | Anomaly Transformer, DCdetector, TFMAE, MtsCID | Minh Hoàng | 36 | ✅ | `results/E3_{AnomalyTransformer,DCdetector,TFMAE,MtsCID}.csv`, bảng gộp E3a + E3b `results/summary_E3.csv`. Epoch cuối; F1/flagged rate P99. Cách chạy và kiểm tra: [`E3b_huong_dan_ket_qua.md`](E3b_huong_dan_ket_qua.md). Checkpoint/scores: Drive chung `checkpoints/E3/E3b_checkpoints_36_runs.zip` (kèm `manifest_E3b.csv`, SHA256 từng checkpoint; bản sao manifest ở `results/manifest_E3b.csv`). Code chạy: commit `2e9ac41` (runner trùng bản trên main) |
 | E4 | Ablation (5 biến thể) | Mạnh Hùng, Huy Khang | 45 | ✅ | `results/E4_DAMR_ablation.csv`, `E4_summary.csv` (seed 16–18); nhận xét ở [`E4_ket_qua.md`](E4_ket_qua.md). Checkpoint: `e4_outputs.zip` (cần đưa lên Drive chung `checkpoints/E4/`) |
 | E5 | Nhiễu Gaussian trên PSM (Hình 5): DAMR full / single-scale / w/o MSASB, MtsCID, MTGFlow, Anomaly Transformer; σ ∈ {0, 0.5, 1, 1.5, 2} | Huy Khang | 3 (DAMR single-scale) | ✅ | Kết quả: `results/E5_noise.csv`, `E5_summary.csv` (epoch cuối), `E5_noise_best.csv`, `E5_summary_best.csv` (DAMR `best_test`), hình `figures/E5_PSM_noise.png`; nhận xét ở [`E5_ket_qua.md`](E5_ket_qua.md). DAMR single-scale cũng ghi vào `E4_DAMR_ablation.csv`/`E4_summary.csv`. Output Kaggle: `e5_outputs.zip` (~123 MB, cần đưa lên Drive chung `checkpoints/E5/`). Input Kaggle: một file `e5_inputs_PSM.zip` (~317 MB, checkpoint PSM seed 16–18 của E2 full, E4 wo_MSASB, E3 AT/MtsCID/MTGFlow; cần đưa lên Drive chung `checkpoints/E5/`). Code MTGFlow (MIT, commit `f8cb9ea`) ở `baselines/MTGFlow/source/` vì lượt PSM trong zip E3a không kèm code. σ = 0 khớp E3 (AT, MtsCID, MTGFlow lệch 0.0000 ở cả 9 lượt); số bài báo đọc từ hình ở `configs/paper_fig5.csv` |
-| E6 | t-SNE trên MSL, độ tương đồng giữa các head | Huy Khang | 0 | 🟡 | PR #16 (`results_E6/`, `docs/E6_README.md`). Đã review 04/12/2026, chờ sửa: import `DAMR` lỗi khi chạy script ngoài Kaggle; đang dùng `model.pt` (epoch chọn theo test, PSM seed 16 là epoch 1) thay vì `model_last.pt`; `--resume` trộn kết quả cũ |
+| E6 | t-SNE trên MSL, độ tương đồng giữa các head | Huy Khang | 0 | 🟡 | PR #16, chờ review lại. Kết quả chính `results/E6/last/` (`model_last.pt`, epoch 40), bảng phụ `results/E6/best_test/` (`model.pt`); nhận xét ở [`E6_README.md`](E6_README.md). t-SNE MSL: bản w/o α(τ) & MPs tách lớp tốt hơn bản full (ngược Hình 3); cosine giữa các head trên PSM gần 0 |
 
 Đã train 159 lượt (E2 30, E3a 45, E3b 36, E4 45, E5 3), chưa tính 9 lượt phụ E2 seed 0–2. E5, E6 chỉ chấm lại checkpoint.
 
@@ -45,7 +45,7 @@ Ký hiệu: ✅ xong · 🟡 đang làm · ⬜ chưa bắt đầu · ⏸ đang c
 - [x] Chạy E4 trên Kaggle (PSM, MSL, SMD; 5 biến thể × seed 16–18)
 - [x] Thêm cờ cho MSASB(G), MSASB(L), τ = 0.25 cố định, rồi chạy E4
 - [x] Review PR của Hoàng Khang (E3a)
-- [ ] Review PR #16 (E6) của Huy Khang: đã gửi yêu cầu sửa 04/12/2026, chờ bản sửa để review lại
+- [ ] Review lại PR #16 (E6): đã sửa theo review và có kết quả `model_last.pt`
 
 ### Ngô Hoàng Khang – E1, E3a, hàm metric chung, demo
 - [x] Thống kê dataset E1 (Bảng 1): đã có trong `results/E1_dataset_stats.csv` và `results/E1_missing_values_by_feature.csv`
@@ -67,7 +67,9 @@ Ký hiệu: ✅ xong · 🟡 đang làm · ⬜ chưa bắt đầu · ⏸ đang c
 - [x] Chạy notebook E5 trên Kaggle
 - [ ] Đưa `e5_outputs.zip` lên Drive chung `checkpoints/E5/`
 - [x] Viết script E6: t-SNE trên MSL, độ tương đồng giữa các head trên PSM (PR #16)
-- [ ] Sửa PR #16 theo review rồi merge
+- [x] Sửa PR #16 theo review (import, `model_last.pt`, `--resume`, đường dẫn tương đối, thư mục `results/E6/`)
+- [x] Chạy lại notebook E6 trên Kaggle với `model_last.pt`, đưa kết quả vào `results/E6/last/`
+- [ ] Merge PR #16 sau khi review lại
 - [ ] Đối chiếu số của nhóm với số bài báo; chỗ lệch quá độ lệch chuẩn thì ghi nguyên nhân vào `docs/`
 
 ### Nguyễn Trung Hiếu – script vẽ hình và bảng

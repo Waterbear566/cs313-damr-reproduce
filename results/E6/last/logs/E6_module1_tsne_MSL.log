@@ -1,0 +1,21 @@
+2026-12-04 03:17:26,906 | INFO | Starting E6 Module 1 | device=cuda:0 | seeds=[16, 17, 18] | checkpoint=model_last.pt
+2026-12-04 03:17:26,907 | INFO | No training/fine-tuning will be performed; checkpoints are inference-only.
+2026-12-04 03:17:26,918 | INFO | Seed 16 | E2 checkpoint: /kaggle/working/e6_checkpoints/checkpoints/E2/MSL_seed_16/saved_models/model_last.pt
+2026-12-04 03:17:26,918 | INFO | Seed 16 | E4 checkpoint: /kaggle/working/e6_checkpoints/checkpoints/E4/MSL_wo_temp_multihead_seed_16/saved_models/model_last.pt
+2026-12-04 03:17:58,951 | INFO | Seed 16 completed | windows=7367 | sampled=3000 | plot=/kaggle/working/results_E6/last/tsne_msl/seed_16/E6_MSL_tsne_comparison_seed_16.png
+2026-12-04 03:17:58,966 | INFO | Seed 17 | E2 checkpoint: /kaggle/working/e6_checkpoints/checkpoints/E2/MSL_seed_17/saved_models/model_last.pt
+2026-12-04 03:17:58,967 | INFO | Seed 17 | E4 checkpoint: /kaggle/working/e6_checkpoints/checkpoints/E4/MSL_wo_temp_multihead_seed_17/saved_models/model_last.pt
+2026-12-04 03:18:24,089 | INFO | Seed 17 completed | windows=7367 | sampled=3000 | plot=/kaggle/working/results_E6/last/tsne_msl/seed_17/E6_MSL_tsne_comparison_seed_17.png
+2026-12-04 03:18:24,105 | INFO | Seed 18 | E2 checkpoint: /kaggle/working/e6_checkpoints/checkpoints/E2/MSL_seed_18/saved_models/model_last.pt
+2026-12-04 03:18:24,105 | INFO | Seed 18 | E4 checkpoint: /kaggle/working/e6_checkpoints/checkpoints/E4/MSL_wo_temp_multihead_seed_18/saved_models/model_last.pt
+2026-12-04 03:18:50,941 | INFO | Seed 18 completed | windows=7367 | sampled=3000 | plot=/kaggle/working/results_E6/last/tsne_msl/seed_18/E6_MSL_tsne_comparison_seed_18.png
+2026-12-04 03:18:52,960 | INFO | Saved combined all-seeds plot: /kaggle/working/results_E6/last/tsne_msl/E6_MSL_tsne_all_seeds.png
+2026-12-04 03:18:52,971 | INFO | t-SNE quantitative summary:
+ seed                     model  n_tsne_points  silhouette_embedding  silhouette_tsne
+   16              DAMR_full_E2           3000              0.079499         0.004436
+   16 DAMR_wo_temp_multihead_E4           3000              0.130234        -0.047570
+   17              DAMR_full_E2           3000             -0.038453         0.004554
+   17 DAMR_wo_temp_multihead_E4           3000              0.187461        -0.052737
+   18              DAMR_full_E2           3000             -0.043965        -0.085349
+   18 DAMR_wo_temp_multihead_E4           3000              0.103147        -0.068224
+2026-12-04 03:18:52,972 | INFO | Module 1 completed. Summary CSV: /kaggle/working/results_E6/last/tsne_msl/tsne_summary.csv | Manifest: /kaggle/working/results_E6/last/tsne_msl/tsne_run_manifest.json

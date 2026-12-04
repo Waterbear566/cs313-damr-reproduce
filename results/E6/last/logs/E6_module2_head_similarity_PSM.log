@@ -1,0 +1,30 @@
+2026-12-04 03:19:08,039 | INFO | Starting E6 Module 2 | device=cuda:0 | seeds=[16, 17, 18, 19, 20, 21, 22, 23, 24, 25] | checkpoint=model_last.pt | resume=False
+2026-12-04 03:19:08,039 | INFO | Only E2 DAMR full checkpoints are accepted; no training/fine-tuning.
+2026-12-04 03:19:08,043 | INFO | Seed 16 | checkpoint: /kaggle/working/e6_checkpoints/checkpoints/E2/PSM_seed_16/saved_models/model_last.pt
+2026-12-04 03:19:10,683 | INFO | Seed 16 completed | windows=8779 | Head_1-Head_2=-0.102047; Head_1-Head_3=0.091216; Head_2-Head_3=0.101943
+2026-12-04 03:19:10,694 | INFO | Seed 17 | checkpoint: /kaggle/working/e6_checkpoints/checkpoints/E2/PSM_seed_17/saved_models/model_last.pt
+2026-12-04 03:19:12,461 | INFO | Seed 17 completed | windows=8779 | Head_1-Head_2=0.176279; Head_1-Head_3=0.114403; Head_2-Head_3=-0.047240
+2026-12-04 03:19:12,470 | INFO | Seed 18 | checkpoint: /kaggle/working/e6_checkpoints/checkpoints/E2/PSM_seed_18/saved_models/model_last.pt
+2026-12-04 03:19:14,101 | INFO | Seed 18 completed | windows=8779 | Head_1-Head_2=-0.137882; Head_1-Head_3=-0.193319; Head_2-Head_3=0.173299
+2026-12-04 03:19:14,111 | INFO | Seed 19 | checkpoint: /kaggle/working/e6_checkpoints/checkpoints/E2/PSM_seed_19/saved_models/model_last.pt
+2026-12-04 03:19:15,786 | INFO | Seed 19 completed | windows=8779 | Head_1-Head_2=0.131789; Head_1-Head_3=0.146354; Head_2-Head_3=-0.113434
+2026-12-04 03:19:15,796 | INFO | Seed 20 | checkpoint: /kaggle/working/e6_checkpoints/checkpoints/E2/PSM_seed_20/saved_models/model_last.pt
+2026-12-04 03:19:17,324 | INFO | Seed 20 completed | windows=8779 | Head_1-Head_2=-0.084734; Head_1-Head_3=-0.023463; Head_2-Head_3=0.082747
+2026-12-04 03:19:17,335 | INFO | Seed 21 | checkpoint: /kaggle/working/e6_checkpoints/checkpoints/E2/PSM_seed_21/saved_models/model_last.pt
+2026-12-04 03:19:18,809 | INFO | Seed 21 completed | windows=8779 | Head_1-Head_2=-0.074620; Head_1-Head_3=0.036835; Head_2-Head_3=0.081944
+2026-12-04 03:19:18,817 | INFO | Seed 22 | checkpoint: /kaggle/working/e6_checkpoints/checkpoints/E2/PSM_seed_22/saved_models/model_last.pt
+2026-12-04 03:19:20,251 | INFO | Seed 22 completed | windows=8779 | Head_1-Head_2=0.085619; Head_1-Head_3=-0.215081; Head_2-Head_3=0.079122
+2026-12-04 03:19:20,259 | INFO | Seed 23 | checkpoint: /kaggle/working/e6_checkpoints/checkpoints/E2/PSM_seed_23/saved_models/model_last.pt
+2026-12-04 03:19:21,699 | INFO | Seed 23 completed | windows=8779 | Head_1-Head_2=-0.064218; Head_1-Head_3=-0.112623; Head_2-Head_3=-0.046069
+2026-12-04 03:19:21,707 | INFO | Seed 24 | checkpoint: /kaggle/working/e6_checkpoints/checkpoints/E2/PSM_seed_24/saved_models/model_last.pt
+2026-12-04 03:19:23,254 | INFO | Seed 24 completed | windows=8779 | Head_1-Head_2=-0.004370; Head_1-Head_3=0.261666; Head_2-Head_3=0.024672
+2026-12-04 03:19:23,264 | INFO | Seed 25 | checkpoint: /kaggle/working/e6_checkpoints/checkpoints/E2/PSM_seed_25/saved_models/model_last.pt
+2026-12-04 03:19:24,775 | INFO | Seed 25 completed | windows=8779 | Head_1-Head_2=0.105711; Head_1-Head_3=-0.007483; Head_2-Head_3=0.035648
+2026-12-04 03:19:24,798 | INFO | Final mean ± std across seeds:
+    head_pair  n_seeds mean_plus_minus_std normal_mean_plus_minus_std anomaly_mean_plus_minus_std
+Head_1-Head_2       10     0.0032 ± 0.1121            0.0021 ± 0.1112             0.0055 ± 0.1181
+Head_1-Head_3       10     0.0099 ± 0.1522            0.0106 ± 0.1577             0.0083 ± 0.1428
+Head_2-Head_3       10     0.0373 ± 0.0853            0.0368 ± 0.0864             0.0382 ± 0.0845
+2026-12-04 03:19:24,798 | INFO | Saved per-seed result: /kaggle/working/results_E6/last/head_similarity_psm/result_head_ablation.csv
+2026-12-04 03:19:24,799 | INFO | Saved across-seed summary: /kaggle/working/results_E6/last/head_similarity_psm/final_head_ablation.csv
+2026-12-04 03:19:24,799 | INFO | Module 2 completed.
