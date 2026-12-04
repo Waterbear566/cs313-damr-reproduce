@@ -1,0 +1,15 @@
+% Sinh tự động bởi scripts/make_tables.py – cần \usepackage{booktabs}
+\begin{table}[t]
+\centering
+\caption{Cosine giữa embedding các head trên PSM, mean $\pm$ std trên 10 seed (checkpoint: last).}
+\begin{tabular}{lccc}
+\toprule
+Cặp head & Toàn bộ & Normal & Anomaly \\
+\midrule
+Head 1 – Head 2 & 0.003$\pm$0.112 & 0.002$\pm$0.111 & 0.005$\pm$0.118 \\
+Head 1 – Head 3 & 0.010$\pm$0.152 & 0.011$\pm$0.158 & 0.008$\pm$0.143 \\
+Head 2 – Head 3 & 0.037$\pm$0.085 & 0.037$\pm$0.086 & 0.038$\pm$0.085 \\
+\bottomrule
+\end{tabular}
+\label{tab:table5_last}
+\end{table}
