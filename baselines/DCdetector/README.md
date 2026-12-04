@@ -27,4 +27,4 @@ Chung: lr 1e-4, d_model 256, e_layers 3, n_heads 1, d_ff 512. Window dùng 60 th
 ```powershell
 python baselines/DCdetector/run.py --dataset PSM --data_path DAMR/data/psm --seed 16
 ```
-Mặc định `--device cuda:0` (tự lùi về CPU nếu không có GPU), `--exp E3` → `results/E3_DCdetector.csv`, `checkpoints/E3/DCdetector/`. Cần `einops`.
+Mặc định `--device cuda:0` (tự lùi về CPU nếu không có GPU), `--exp E3` → `results/E3/E3_DCdetector.csv`, `checkpoints/E3/DCdetector/`. Cần `einops`.

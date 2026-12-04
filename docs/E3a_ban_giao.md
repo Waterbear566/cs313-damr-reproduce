@@ -8,15 +8,15 @@ Nguồn: gói `Data_mining_NHK.zip` (Ngô Hoàng Khang, 23/11/2026). Code chạy
 
 | File trong repo | Lấy từ file nào trong gói | Ghi chú |
 |---|---|---|
-| `results/E3_MTGFlow.csv`, `E3_GANF.csv`, `E3_USAD.csv`, `E3_DeepSVDD.csv`, `E3_ALOCC.csv` | `results_45_runs.csv` | Tách theo model, giá trị giữ nguyên không làm tròn. Mỗi file 9 dòng (3 dataset × 3 seed) |
-| `results/E1_dataset_stats.csv` | `E1_.../dataset_stats_all.csv` | Bảng 1 |
-| `results/E1_missing_values_by_feature.csv` | `E1_.../missing_values_by_feature_all.csv` | NaN theo từng feature (PSM) |
-| `results/E3a_thresholds_P95_PROPOSED.csv` | `thresholds_PROPOSED_P95_45_runs.csv` | Ngưỡng **đề xuất**, chưa được duyệt |
-| `results/E3a_run_inventory.csv` | `run_inventory.csv` | Đường dẫn Drive của từng lượt |
+| `results/E3/E3_MTGFlow.csv`, `E3_GANF.csv`, `E3_USAD.csv`, `E3_DeepSVDD.csv`, `E3_ALOCC.csv` | `results_45_runs.csv` | Tách theo model, giá trị giữ nguyên không làm tròn. Mỗi file 9 dòng (3 dataset × 3 seed) |
+| `results/E1/E1_dataset_stats.csv` | `E1_.../dataset_stats_all.csv` | Bảng 1 |
+| `results/E1/E1_missing_values_by_feature.csv` | `E1_.../missing_values_by_feature_all.csv` | NaN theo từng feature (PSM) |
+| `results/E3/audit/E3a_thresholds_P95_PROPOSED.csv` | `thresholds_PROPOSED_P95_45_runs.csv` | Ngưỡng **đề xuất**, chưa được duyệt |
+| `results/E3/audit/E3a_run_inventory.csv` | `run_inventory.csv` | Đường dẫn Drive của từng lượt |
 | `configs/data_manifest_MSL_SMD.json` | `E1_.../data_manifest_MSL_SMD.json` | SHA256 và revision HuggingFace của dữ liệu |
 | `configs/paper_results.csv` (thêm 15 dòng) | Bảng trong PDF của Khang | Số bài báo của 5 baseline, **cần đối chiếu lại với bài báo** |
 
-Tổng hợp bằng: `python scripts/summarize.py results/E3_*.csv`. Kết quả khớp với `summary_15_groups.csv` của Khang.
+Tổng hợp bằng: `python scripts/summarize.py results/E3/E3_*.csv`. Kết quả khớp với `summary_15_groups.csv` của Khang.
 
 ## Những chỗ khác quy ước repo (chưa sửa, cần nhóm quyết)
 

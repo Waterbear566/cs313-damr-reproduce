@@ -41,7 +41,7 @@ def parse_common(description):
     p.add_argument("--epochs", type=int, default=3)
     p.add_argument("--batch_size", type=int, default=32)
     p.add_argument("--lr", type=float, default=1e-4)
-    p.add_argument("--exp", default="E3")  # [E3b] theo quy ước results/E3_<Tên>.csv, checkpoints/E3/
+    p.add_argument("--exp", default="E3")  # [E3b] theo quy ước results/E3/E3_<Tên>.csv, checkpoints/E3/
     p.add_argument("--variant", default="official_source_adapted")
     p.add_argument("--d_model", type=int, default=256)
     p.add_argument("--e_layers", type=int, default=3)
@@ -56,7 +56,7 @@ def setup(args, model_name):
     val_loader = DataLoader(split.val, shuffle=False, **kw)
     test_loader = DataLoader(split.test, shuffle=False, **kw)
     run_dir = ROOT / "checkpoints" / args.exp / model_name / f"{args.dataset}_seed_{args.seed}"
-    csv_path = ROOT / "results" / f"{args.exp}_{model_name}.csv"
+    csv_path = ROOT / "results" / args.exp / f"{args.exp}_{model_name}.csv"
     run_dir.mkdir(parents=True, exist_ok=True)
     if csv_path.exists():
         with csv_path.open("r", newline="", encoding="utf-8-sig") as f:

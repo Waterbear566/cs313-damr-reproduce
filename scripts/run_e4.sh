@@ -46,7 +46,7 @@ for V in $VARIANTS; do
     python3 main.py --dataset="$DATASET" --data_path="./data/$DATA_DIR" --seed="$SEED" \
       --device="$DEVICE" --lr="$LR" ${EPOCHS:+--epochs=$EPOCHS} $FLAGS \
       --log_extra=True --save_dir="$ROOT/checkpoints/E4" --variant="$V" \
-      --results_csv="$ROOT/results/E4_DAMR_ablation.csv" \
+      --results_csv="$ROOT/results/E4/E4_DAMR_ablation.csv" \
       2>&1 | tee "$ROOT/logs/E4_${DATASET}_${V}_seed${SEED}.log"
   done
 done

@@ -17,13 +17,13 @@ cùng hàm metric → một schema CSV → một script tổng hợp. Chỉ ph�
         │
         ▼
  [4] common/results.record_epoch  ──►  checkpoints/<E>/.../scores/*.npy   (dùng lại cho E5, E6)
-     (metric: common/metrics.py)   ──►  results/<E>_<model>.csv            (mỗi epoch một dòng)
+     (metric: common/metrics.py)   ──►  results/<E>/<E>_<model>.csv         (mỗi epoch một dòng)
         │
         ▼
- [5] scripts/summarize.py  ──►  results/summary.csv  (mean ± std 3 seed, best_test và last, cạnh số bài báo)
+ [5] scripts/summarize.py  ──►  results/<E>/<E>_summary.csv  (mean ± std 3 seed, best_test và last, cạnh số bài báo)
         │
         ▼
- [6] Script vẽ hình/bảng  ──►  figures/   (chưa có)
+ [6] scripts/make_table2.py, make_tables.py  ──►  figures/tables/, figures/plots/
 ```
 
 ## Trạng thái từng khâu
@@ -33,14 +33,14 @@ cùng hàm metric → một schema CSV → một script tổng hợp. Chỉ ph�
 | 1. Kiểm tra dữ liệu, thống kê Bảng 1 | `scripts/check_data.py` | Đã chạy trên PSM, MSL, SMD (bản TSLib), khớp số chuẩn |
 | 2. Tiền xử lý cho DAMR | `DAMR/data_loader.py` (code gốc) | Có |
 | 2. Tiền xử lý cho baseline | `common/data.py` | Có. Đã kiểm tra vị trí validation trùng code gốc với seed 0, 1, 2, 16 |
-| 3. Chạy DAMR (E2) | `scripts/run_e2.sh`, `notebooks/e2_kaggle_run.ipynb` | Xong: seed 16–25 (`results/E2_DAMR.csv`) và seed 0, 1, 2 (thí nghiệm phụ) |
-| 3. Biến thể ablation (E4) | `scripts/run_e4.sh`, cờ `--global_filter`, `--fixed_temp` | Xong: 5 biến thể × seed 16–18 (`results/E4_DAMR_ablation.csv`, `E4_summary.csv`), nhận xét ở `docs/E4_ket_qua.md` |
-| 3. Baseline (E3a, E3b) | `baselines/_template/run.py`, `baselines/README.md` | E3a: xong 45 lượt (`results/E3_<Model>.csv`, có F1 P99), code Colab trong `baselines/<tên>/colab_E3a/`. E3b: xong 36 lượt (`scripts/run_e3b.sh`, `notebooks/e3b_kaggle_run.ipynb`); bảng gộp E3a + E3b ở `results/summary_E3.csv` |
-| 3. Nhiễu (E5) | `scripts/run_e5.py` (DAMR), `scripts/run_e5_baselines.py` (MtsCID, MTGFlow, AT), `common.data.TestNoise`, `scripts/summarize_e5.py`, `notebooks/e5_kaggle_run.ipynb` | Xong: PSM seed 16–18, σ ∈ {0, 0.5, 1, 1.5, 2} (`results/E5_noise.csv`, `E5_summary.csv`), nhận xét ở `docs/E5_ket_qua.md`. Chấm lại checkpoint, không train (trừ DAMR single-scale `--msasb_heads=1`) |
+| 3. Chạy DAMR (E2) | `scripts/run_e2.sh`, `notebooks/e2_kaggle_run.ipynb` | Xong: seed 16–25 (`results/E2/E2_DAMR.csv`) và seed 0, 1, 2 (thí nghiệm phụ) |
+| 3. Biến thể ablation (E4) | `scripts/run_e4.sh`, cờ `--global_filter`, `--fixed_temp` | Xong: 5 biến thể × seed 16–18 (`results/E4/E4_DAMR_ablation.csv`, `E4_summary.csv`), nhận xét ở `docs/E4_ket_qua.md` |
+| 3. Baseline (E3a, E3b) | `baselines/_template/run.py`, `baselines/README.md` | E3a: xong 45 lượt (`results/E3/E3_<Model>.csv`, có F1 P99), code Colab trong `baselines/<tên>/colab_E3a/`. E3b: xong 36 lượt (`scripts/run_e3b.sh`, `notebooks/e3b_kaggle_run.ipynb`); bảng gộp E3a + E3b ở `results/E3/E3_summary.csv` |
+| 3. Nhiễu (E5) | `scripts/run_e5.py` (DAMR), `scripts/run_e5_baselines.py` (MtsCID, MTGFlow, AT), `common.data.TestNoise`, `scripts/summarize_e5.py`, `notebooks/e5_kaggle_run.ipynb` | Xong: PSM seed 16–18, σ ∈ {0, 0.5, 1, 1.5, 2} (`results/E5/E5_noise.csv`, `E5_summary.csv`), nhận xét ở `docs/E5_ket_qua.md`. Chấm lại checkpoint, không train (trừ DAMR single-scale `--msasb_heads=1`) |
 | 3. t-SNE (E6) | `scripts/e6_*.py`, `notebooks/e6_kaggle_run.ipynb` | Có, mặc định `model_last.pt`; kết quả ở `results/E6/<last\|best_test>/` (`last` là kết quả chính) |
 | 4. Metric và ghi kết quả | `common/metrics.py`, `common/results.py` | Có, dùng thật trong E2 |
 | 5. Tổng hợp | `scripts/summarize.py` (`--seeds`), `configs/paper_results.csv` | Có, dùng thật trong E2. `paper_results.csv` có đủ Bảng 2, 3, 4, 7 (đã đối chiếu PDF) |
-| 6. Hình và bảng | — | Chưa có (Trung Hiếu) |
+| 6. Hình và bảng | `scripts/make_table2.py`, `scripts/make_tables.py` | Bảng: xong (`figures/tables/`). Hình: `figures/plots/` có E5 và t-SNE E6; script vẽ hình còn lại: Trung Hiếu |
 
 ## Quy ước seed
 
@@ -48,7 +48,7 @@ cùng hàm metric → một schema CSV → một script tổng hợp. Chỉ ph�
 |---|---|
 | Seed chung (bảng so sánh, ablation) | **16, 17, 18** cho mọi phương pháp và dataset. 16 là seed tác giả dùng trong `DAMR/run/run_*.sh` |
 | DAMR (E2) | Chạy **16–25** cho đủ 10 lần như bài báo; bảng chính lấy 16, 17, 18 (`summarize.py --seeds 16 17 18`) |
-| Thí nghiệm phụ | E2 với seed 0, 1, 2 (chạy trước khi đổi quy ước): `results/E2_DAMR_seeds012.csv`, dùng để xem độ nhạy theo seed |
+| Thí nghiệm phụ | E2 với seed 0, 1, 2 (chạy trước khi đổi quy ước): `results/E2/E2_DAMR_seeds012.csv`, dùng để xem độ nhạy theo seed |
 | Seed điều khiển | `random`, `numpy`, `torch` (CPU + CUDA), đặt trước khi nạp dữ liệu; vị trí đoạn validation cũng do seed quyết định |
 | Tên | thư mục `<dataset>_seed_<k>`, cột CSV `seed` |
 
@@ -71,7 +71,7 @@ Cùng seed vẫn lệch nhỏ giữa các lần chạy (code không bật `cudnn
 ```bash
 python scripts/check_data.py --root DAMR/data
 bash scripts/run_e2.sh PSM 0
-python scripts/summarize.py results/E2_DAMR.csv
+python scripts/summarize.py results/E2/E2_DAMR.csv
 ```
 
 Chạy lại một lần chạy thì xóa các dòng cũ của nó trong CSV trước, nếu không `summarize.py` sẽ báo trùng epoch.

@@ -27,4 +27,4 @@ Thumbs.db
 .idea/
 
 # Bản sao lưu do scripts/clear_results.py tạo
-results/*.bak
+results/**/*.bak

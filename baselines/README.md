@@ -21,7 +21,7 @@ bước đặc thù (ví dụ point adjustment, ngưỡng riêng), bỏ bước 
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `results/E3_<Tên>.csv` | mỗi epoch một dòng, đúng schema chung |
+| `results/E3/E3_<Tên>.csv` | mỗi epoch một dòng, đúng schema chung |
 | `checkpoints/E3/<Tên>/<dataset>_seed_<k>/scores/` | `epoch_XXX.npy`, `val_epoch_XXX.npy`, `labels.npy` |
 | `checkpoints/E3/<Tên>/<dataset>_seed_<k>/model_last.pt` | checkpoint epoch cuối, cho E5 |
 

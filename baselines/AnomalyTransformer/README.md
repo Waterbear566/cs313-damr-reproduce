@@ -18,7 +18,7 @@
 - Anomaly score: reconstruction error được điều chỉnh bằng association discrepancy; tổng hợp trung bình theo 60 timestep để tạo 1 score/window.
 - Metrics, P99 validation threshold và CSV: `common.results.record_epoch`
 - Test không được dùng để chọn epoch hoặc threshold.
-- CSV: `results/E3_AnomalyTransformer.csv` (mặc định `--exp E3`)
+- CSV: `results/E3/E3_AnomalyTransformer.csv` (mặc định `--exp E3`)
 - Checkpoint/scores: `checkpoints/E3/AnomalyTransformer/<DATASET>_seed_<SEED>/`
 
 ## PSM seed 16

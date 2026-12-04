@@ -6,12 +6,12 @@ Cập nhật: 04/12/2026. Tài liệu này tóm tắt những gì repo đã làm
 
 | Mã | Thí nghiệm | Đối chiếu với bài báo | Số lượt train | Kết quả |
 |---|---|---|---|---|
-| E1 | Thống kê dataset | Bảng 1 | 0 | `results/E1_*.csv` |
-| E2 | DAMR gốc, 3 dataset × 10 seed (16–25) | Bảng 2 | 30 | `results/E2_*.csv` |
-| E3a | 5 baseline nhóm A × 3 dataset × 3 seed | Bảng 2 | 45 | `results/E3_*.csv`, `results/summary_E3.csv` |
-| E3b | 4 baseline nhóm B × 3 dataset × 3 seed | Bảng 2 | 36 | `results/E3_*.csv`, `results/summary_E3.csv` |
-| E4 | Ablation DAMR, 5 biến thể × 3 dataset × 3 seed | Bảng 3, 4 | 45 | `results/E4_*.csv` |
-| E5 | Nhiễu Gaussian trên PSM | Hình 5 | 3 | `results/E5_*.csv`, `figures/E5_PSM_noise.png` |
+| E1 | Thống kê dataset | Bảng 1 | 0 | `results/E1/E1_*.csv` |
+| E2 | DAMR gốc, 3 dataset × 10 seed (16–25) | Bảng 2 | 30 | `results/E2/E2_*.csv` |
+| E3a | 5 baseline nhóm A × 3 dataset × 3 seed | Bảng 2 | 45 | `results/E3/E3_*.csv`, `results/E3/E3_summary.csv` |
+| E3b | 4 baseline nhóm B × 3 dataset × 3 seed | Bảng 2 | 36 | `results/E3/E3_*.csv`, `results/E3/E3_summary.csv` |
+| E4 | Ablation DAMR, 5 biến thể × 3 dataset × 3 seed | Bảng 3, 4 | 45 | `results/E4/E4_*.csv` |
+| E5 | Nhiễu Gaussian trên PSM | Hình 5 | 3 | `results/E5/E5_*.csv`, `figures/plots/E5_PSM_noise.png` |
 | E6 | t-SNE trên MSL, độ tương đồng giữa các head trên PSM | Hình 3, Bảng 5 | 0 | `results/E6/` |
 
 - Tổng cộng **159 lượt train**, chưa tính 9 lượt phụ E2 seed 0–2. E5, E6 chủ yếu nạp lại checkpoint có sẵn để chấm điểm; riêng 3 lượt E5 là train thêm biến thể DAMR single-scale.
@@ -38,7 +38,7 @@ Cập nhật: 04/12/2026. Tài liệu này tóm tắt những gì repo đã làm
 
 ## E1 – Thống kê dataset (Bảng 1)
 
-File: `results/E1_dataset_stats.csv`, `results/E1_missing_values_by_feature.csv`.
+File: `results/E1/E1_dataset_stats.csv`, `results/E1/E1_missing_values_by_feature.csv`.
 
 | Dataset | Số điểm train | Số điểm test | Số feature | Tỉ lệ bất thường (test) |
 |---|---|---|---|---|
@@ -50,7 +50,7 @@ Tập train của PSM có 4.195 giá trị NaN, nằm ở 12 feature. Tập test
 
 ## E2 – DAMR gốc (Bảng 2)
 
-File: `results/E2_DAMR.csv` (từng epoch), `E2_summary.csv` (bảng chính, seed 16–18), `E2_summary_10seeds.csv` (seed 16–25), `E2_summary_seeds012.csv` (thí nghiệm phụ).
+File: `results/E2/E2_DAMR.csv` (từng epoch), `E2_summary.csv` (bảng chính, seed 16–18), `E2_summary_10seeds.csv` (seed 16–25), `E2_summary_seeds012.csv` (thí nghiệm phụ).
 
 AUROC, mean ± std trên seed 16–18:
 
@@ -66,7 +66,7 @@ AUROC, mean ± std trên seed 16–18:
 
 ## E3 – Baseline (Bảng 2)
 
-File: `results/E3_<Model>.csv`, bảng gộp `results/summary_E3.csv`. Hướng dẫn và bàn giao: `docs/E3a_NHK_README.md`, `docs/E3a_ban_giao.md`, `docs/E3b_huong_dan_ket_qua.md`.
+File: `results/E3/E3_<Model>.csv`, bảng gộp `results/E3/E3_summary.csv`. Hướng dẫn và bàn giao: `docs/E3a_NHK_README.md`, `docs/E3a_ban_giao.md`, `docs/E3b_huong_dan_ket_qua.md`.
 
 - **E3a** (45 lượt): DeepSVDD, ALOCC, USAD, GANF, MTGFlow.
 - **E3b** (36 lượt): Anomaly Transformer, DCdetector, TFMAE, MtsCID.
@@ -89,11 +89,11 @@ AUROC epoch cuối, trung bình seed 16–18, số bài báo trong ngoặc. Số
 - DeepSVDD dùng biến thể `upstream_eval_bn` (bảng chính, xem `docs/E3a_NHK_README.md`). Bản trước của bảng này lấy trung bình gộp cả biến thể tham khảo `mtgflow_repo_cnn_no_pretrain` nên ra 50,5 / 56,1 / 74,8.
 - Phần lớn baseline nằm trong khoảng vài điểm so với bài báo. Lệch lớn: ALOCC (PSM −19,7), DeepSVDD (PSM −7,6), USAD (PSM −7,2).
 - Ở epoch cuối, DAMR **không đứng đầu trên PSM**: xếp thứ 6, sau Anomaly Transformer, MTGFlow, MtsCID, GANF và DeepSVDD. Trên MSL, DAMR đứng thứ hai, chỉ ngang MTGFlow. DAMR chỉ đứng đầu trên SMD.
-- Bảng trình bày giống Bảng 2 bài báo (mean ± std, in đậm và gạch chân): `python scripts/make_table2.py` sinh ra `figures/table2_last.{md,tex}` (chính) và `figures/table2_best_test.{md,tex}` (phụ). Với `best_test`, DAMR đứng đầu cả 3 dataset (PSM 74,6, MSL 70,9, SMD 79,4).
+- Bảng trình bày giống Bảng 2 bài báo (mean ± std, in đậm và gạch chân): `python scripts/make_table2.py` sinh ra `figures/tables/table2_last.{md,tex}` (chính) và `figures/tables/table2_best_test.{md,tex}` (phụ). Với `best_test`, DAMR đứng đầu cả 3 dataset (PSM 74,6, MSL 70,9, SMD 79,4).
 
 ## E4 – Ablation DAMR (Bảng 3, 4)
 
-File: `results/E4_DAMR_ablation.csv`, `results/E4_summary.csv`. Nhận xét đầy đủ: `docs/E4_ket_qua.md`.
+File: `results/E4/E4_DAMR_ablation.csv`, `results/E4/E4_summary.csv`. Nhận xét đầy đủ: `docs/E4_ket_qua.md`.
 
 AUROC epoch cuối, mean ± std trên seed 16–18, số bài báo trong ngoặc:
 
@@ -113,7 +113,7 @@ AUROC epoch cuối, mean ± std trên seed 16–18, số bài báo trong ngoặc
 
 ## E5 – Nhiễu Gaussian trên PSM (Hình 5)
 
-File: `results/E5_noise.csv`, `E5_summary.csv` (epoch cuối), `E5_noise_best.csv`, `E5_summary_best.csv` (DAMR `best_test`), hình `figures/E5_PSM_noise.png`. Nhận xét đầy đủ: `docs/E5_ket_qua.md`.
+File: `results/E5/E5_noise.csv`, `E5_summary.csv` (epoch cuối), `E5_noise_best.csv`, `E5_summary_best.csv` (DAMR `best_test`), hình `figures/plots/E5_PSM_noise.png`. Nhận xét đầy đủ: `docs/E5_ket_qua.md`.
 
 Thêm nhiễu Gaussian với độ lệch chuẩn σ ∈ {0; 0,5; 1; 1,5; 2} vào tập test PSM rồi chấm lại bằng checkpoint có sẵn. Bảng dưới là mức thay đổi AUROC so với σ = 0, số bài báo (đọc từ Hình 5) trong ngoặc:
 

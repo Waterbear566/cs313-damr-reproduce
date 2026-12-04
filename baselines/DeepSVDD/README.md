@@ -18,4 +18,4 @@
 python baselines/DeepSVDD/run.py --dataset PSM --seed 0 --variant full
 ```
 
-Kết quả: `results/E3_DeepSVDD.csv`, điểm và checkpoint ở `checkpoints/E3/DeepSVDD/<variant>/<dataset>_seed_<k>/`. Muốn chạy cả 3 dataset × 3 seed cho DeepSVDD và ALOCC thì dùng `scripts/run_e3a_rerun.ps1`.
+Kết quả: `results/E3/E3_DeepSVDD.csv`, điểm và checkpoint ở `checkpoints/E3/DeepSVDD/<variant>/<dataset>_seed_<k>/`. Muốn chạy cả 3 dataset × 3 seed cho DeepSVDD và ALOCC thì dùng `scripts/run_e3a_rerun.ps1`.

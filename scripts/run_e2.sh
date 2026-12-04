@@ -26,6 +26,6 @@ for SEED in $SEEDS; do
   python3 main.py --dataset="$DATASET" --data_path="./data/$DATA_DIR" --seed="$SEED" \
     --device="cuda:$GPU" --lr="$LR" ${EPOCHS:+--epochs=$EPOCHS} \
     --log_extra=True --save_dir="$ROOT/checkpoints/E2" --variant=full \
-    --results_csv="$ROOT/results/E2_DAMR.csv" \
+    --results_csv="$ROOT/results/E2/E2_DAMR.csv" \
     2>&1 | tee "$ROOT/logs/E2_${DATASET}_seed${SEED}.log"
 done

@@ -1,8 +1,8 @@
 """Gộp CSV kết quả theo từng lần chạy thành bảng mean ± std trên các seed, đặt cạnh số bài báo.
 
 Cách dùng (từ gốc repo):
-    python scripts/summarize.py results/E2_DAMR.csv [results/E3_*.csv ...] --out results/summary.csv
-    python scripts/summarize.py results/E2_DAMR.csv --seeds 16 17 18      # chỉ lấy các seed này
+    python scripts/summarize.py results/E2/E2_DAMR.csv [results/E3/E3_*.csv ...] --out results/summary.csv
+    python scripts/summarize.py results/E2/E2_DAMR.csv --seeds 16 17 18      # chỉ lấy các seed này
 
 Mỗi lần chạy (model, variant, dataset, noise, seed) được rút gọn thành HAI dòng:
   best_test  epoch có AUROC test cao nhất, đúng cách code gốc DAMR chọn checkpoint (epoch ĐẦU TIÊN đạt max)
@@ -115,13 +115,13 @@ def print_markdown(table):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("csv", nargs="*", help="CSV kết quả; bỏ trống = mọi results/E*.csv")
+    ap.add_argument("csv", nargs="*", help="CSV kết quả; bỏ trống = mọi results/E*/E*.csv")
     ap.add_argument("--paper", default=os.path.join(ROOT, "configs", "paper_results.csv"))
     ap.add_argument("--out", default=os.path.join(ROOT, "results", "summary.csv"))
     ap.add_argument("--seeds", nargs="+", help="chỉ tính các seed này, vd. --seeds 16 17 18 (mặc định: mọi seed)")
     args = ap.parse_args()
 
-    paths = args.csv or sorted(glob.glob(os.path.join(ROOT, "results", "E*.csv")))
+    paths = args.csv or sorted(glob.glob(os.path.join(ROOT, "results", "E*", "E*.csv")))
     if not paths:
         raise SystemExit("Không có file kết quả nào trong results/")
     rows = read_rows(paths)

@@ -121,7 +121,7 @@ def e3_last_auroc(model, variant, dataset, seed, epoch):
     Lọc theo variant để không so nhầm với biến thể khác cùng epoch (vd. MTGFlow `mtgflow_repo_cnn_no_pretrain`).
     Nếu có nhiều dòng khớp (chạy lại) mà AUROC khác nhau thì không đối chiếu, chỉ cảnh báo.
     """
-    path = os.path.join(ROOT, "results", f"E3_{model}.csv")
+    path = os.path.join(ROOT, "results", "E3", f"E3_{model}.csv")
     if not os.path.exists(path):
         return None
     with open(path, newline="", encoding="utf-8-sig") as f:
@@ -144,7 +144,7 @@ def main():
     p.add_argument("--noise_seed", type=int, default=0)
     p.add_argument("--data_path", default="")
     p.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
-    p.add_argument("--results_csv", default=os.path.join(ROOT, "results", "E5_noise.csv"))
+    p.add_argument("--results_csv", default=os.path.join(ROOT, "results", "E5", "E5_noise.csv"))
     p.add_argument("--out_dir", default=os.path.join(ROOT, "checkpoints", "E5"))
     opt = p.parse_args()
     opt.noise = [int(s) if float(s).is_integer() else s for s in opt.noise]

@@ -58,7 +58,7 @@ def main():
     device = torch.device(args.device if torch.cuda.is_available() else "cpu")
     sp = load_split(args.dataset, args.data_path, seed=args.seed)
     run_dir = os.path.join(ROOT, "checkpoints", args.exp, MODEL_NAME, f"{args.dataset}_seed_{args.seed}")
-    csv_path = os.path.join(ROOT, "results", f"{args.exp}_{MODEL_NAME}.csv")
+    csv_path = os.path.join(ROOT, "results", args.exp, f"{args.exp}_{MODEL_NAME}.csv")
     os.makedirs(run_dir, exist_ok=True)
 
     model = torch.nn.Identity().to(device)  # TODO: dựng mô hình với sp.n_sensor sensor, cửa sổ 60

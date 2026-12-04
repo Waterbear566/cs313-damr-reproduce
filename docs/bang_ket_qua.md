@@ -11,20 +11,20 @@ python scripts/make_table2.py   # Bảng 2
 python scripts/make_tables.py   # Bảng 1, 3, 4, 5, 8 và bảng silhouette t-SNE
 ```
 
-Chạy lại sau mỗi lần sửa `results/` hoặc `configs/`. **Không sửa tay** các file trong `figures/table*`, vì lần chạy sau sẽ ghi đè.
+Chạy lại sau mỗi lần sửa `results/` hoặc `configs/`. **Không sửa tay** các file trong `figures/tables/table*`, vì lần chạy sau sẽ ghi đè.
 
 ## Danh sách bảng
 
 | Bảng bài báo | Nội dung | File trong `figures/` | Dữ liệu của nhóm | Số bài báo |
 |---|---|---|---|---|
-| Bảng 1 | Thống kê dataset | `table1.{md,tex}` | `results/E1_dataset_stats.csv` | `configs/paper_table1.csv` |
-| Bảng 2 | So sánh DAMR với 9 baseline | `table2_<sel>.{md,tex}` | `results/E2_summary.csv`, `results/summary_E3.csv` | `configs/paper_results.csv` |
-| Bảng 3 | Ablation MSASB | `table3_<sel>.{md,tex}` | `results/E2_summary.csv`, `results/E4_summary.csv` | `configs/paper_results.csv` |
+| Bảng 1 | Thống kê dataset | `table1.{md,tex}` | `results/E1/E1_dataset_stats.csv` | `configs/paper_table1.csv` |
+| Bảng 2 | So sánh DAMR với 9 baseline | `table2_<sel>.{md,tex}` | `results/E2/E2_summary.csv`, `results/E3/E3_summary.csv` | `configs/paper_results.csv` |
+| Bảng 3 | Ablation MSASB | `table3_<sel>.{md,tex}` | `results/E2/E2_summary.csv`, `results/E4/E4_summary.csv` | `configs/paper_results.csv` |
 | Bảng 4 | Ablation adaptive temperature, multi-head | `table4_<sel>.{md,tex}` | như Bảng 3 | `configs/paper_results.csv` |
 | Bảng 5 | Độ tương đồng giữa các head trên PSM | `table5_<sel>.{md,tex}` | `results/E6/<sel>/head_similarity_psm/final_head_ablation.csv` | `configs/paper_table5.csv` |
-| Bảng 8 | Ngưỡng tần số θ đã học | `table8.{md,tex}` | `results/E2_theta.csv` (từ `scripts/extract_theta.py`) | `configs/paper_table8.csv` |
+| Bảng 8 | Ngưỡng tần số θ đã học | `table8.{md,tex}` | `results/E2/E2_theta.csv` (từ `scripts/extract_theta.py`) | `configs/paper_table8.csv` |
 | Hình 3 (bổ sung) | Silhouette t-SNE trên MSL | `table_tsne_<sel>.{md,tex}` | `results/E6/<sel>/tsne_msl/tsne_summary.csv` | không có, Hình 3 chỉ có hình |
-| Hình 5 | Nhiễu Gaussian trên PSM | `E5_PSM_noise.png` | `results/E5_summary.csv` | `configs/paper_fig5.csv` |
+| Hình 5 | Nhiễu Gaussian trên PSM | `E5_PSM_noise.png` | `results/E5/E5_summary.csv` | `configs/paper_fig5.csv` |
 
 `<sel>` là cách chọn checkpoint:
 
@@ -61,7 +61,7 @@ Kết luận "DAMR đứng đầu" của bài báo chỉ tái hiện được kh
 
 #### Bảng 2 phụ – chọn epoch theo test (`best_test`)
 
-AUROC (%), mean ± std (ddof = 1) trên seed 16, 17, 18; lấy từ `figures/table2_best_test.md`. In đậm: cao nhất; gạch chân: cao thứ hai. Epoch được chọn bằng nhãn test (giống code gốc) nên bảng này **chỉ để tham chiếu**, không thay bảng chính `last`.
+AUROC (%), mean ± std (ddof = 1) trên seed 16, 17, 18; lấy từ `figures/tables/table2_best_test.md`. In đậm: cao nhất; gạch chân: cao thứ hai. Epoch được chọn bằng nhãn test (giống code gốc) nên bảng này **chỉ để tham chiếu**, không thay bảng chính `last`.
 
 | Method | PSM | MSL | SMD |
 |---|---|---|---|
@@ -111,7 +111,7 @@ Hình 3 của bài báo chỉ có hình, không có số. Nhóm thêm silhouette
 
 θ là `threshold_param` trong MSASB (`DAMR/model.py`), khởi tạo bằng 1,0, mỗi scale phổ một giá trị (6 scale). Bài báo ghi một số cho mỗi dataset nên nhóm lấy trung bình 6 scale. 6 giá trị này gần như bằng nhau (lệch nhau dưới 0,015).
 
-Cách sinh bảng: `scripts/extract_theta.py` đọc θ từ checkpoint E2 và ghi ra `results/E2_theta.csv`, sau đó `make_tables.py` dựng `figures/table8.{md,tex}`. Script đọc thẳng từ file zip output Kaggle và không cần cài PyTorch:
+Cách sinh bảng: `scripts/extract_theta.py` đọc θ từ checkpoint E2 và ghi ra `results/E2/E2_theta.csv`, sau đó `make_tables.py` dựng `figures/tables/table8.{md,tex}`. Script đọc thẳng từ file zip output Kaggle và không cần cài PyTorch:
 
 ```bash
 python scripts/extract_theta.py --zip download/e2_outputs_seeds16-25.zip

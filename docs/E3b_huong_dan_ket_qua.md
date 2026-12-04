@@ -10,8 +10,8 @@ mà không phải sửa tay.
 
 | Đầu ra | Đường dẫn | Commit lên repo? |
 |---|---|---|
-| Kết quả từng epoch | `results/E3_AnomalyTransformer.csv`, `results/E3_DCdetector.csv`, `results/E3_TFMAE.csv`, `results/E3_MtsCID.csv` | **Có** |
-| Bảng tổng hợp toàn bộ E3 (E3a + E3b) | `results/summary_E3.csv` | **Có** |
+| Kết quả từng epoch | `results/E3/E3_AnomalyTransformer.csv`, `results/E3/E3_DCdetector.csv`, `results/E3/E3_TFMAE.csv`, `results/E3/E3_MtsCID.csv` | **Có** |
+| Bảng tổng hợp toàn bộ E3 (E3a + E3b) | `results/E3/E3_summary.csv` | **Có** |
 | Điểm bất thường từng epoch | `checkpoints/E3/<Model>/<dataset>_seed_<k>/scores/` (`epoch_XXX.npy`, `val_epoch_XXX.npy`, `labels.npy`) | Không, đưa lên Drive |
 | Checkpoint epoch cuối | `checkpoints/E3/<Model>/<dataset>_seed_<k>/model_last.pt` | Không, đưa lên Drive |
 | Log | `logs/E3_<Model>_<dataset>_seed<k>.log` | Không (đã nằm trong `.gitignore`), đưa lên Drive |
@@ -81,19 +81,19 @@ Hoặc dùng `notebooks/e3b_kaggle_run.ipynb` (Kaggle, GPU T4). Phiên Kaggle t�
 ví dụ phiên 1 chạy AnomalyTransformer + DCdetector + TFMAE, phiên 2 chạy MtsCID.
 
 - **Không truyền `--epochs`/`--batch_size`** khi chạy thật, để runner lấy preset.
-- Giữ `--exp E3` (mặc định). Kết quả E3b phải nằm cạnh E3a trong `results/E3_*.csv` và `checkpoints/E3/`.
+- Giữ `--exp E3` (mặc định). Kết quả E3b phải nằm cạnh E3a trong `results/E3/E3_*.csv` và `checkpoints/E3/`.
 - Nếu một lượt đã có trong CSV, runner sẽ báo trùng và dừng lượt đó. Đây là chủ ý, để tránh ghi đè.
 
 ### Gộp kết quả từ nhiều phiên
 
-Mỗi phiên Kaggle sinh ra một bộ `results/E3_<Model>.csv` riêng. Khi gộp:
-- nối các dòng của cùng model vào **một** file `results/E3_<Model>.csv`, chỉ giữ **một** dòng header;
+Mỗi phiên Kaggle sinh ra một bộ `results/E3/E3_<Model>.csv` riêng. Khi gộp:
+- nối các dòng của cùng model vào **một** file `results/E3/E3_<Model>.csv`, chỉ giữ **một** dòng header;
 - không để một lượt (model, dataset, seed) xuất hiện ở hai phiên. Nếu có, chỉ giữ một bản đầy đủ;
-- **không động vào** `results/E3_{ALOCC,DeepSVDD,GANF,MTGFlow,USAD}.csv` (kết quả E3a).
+- **không động vào** `results/E3/E3_{ALOCC,DeepSVDD,GANF,MTGFlow,USAD}.csv` (kết quả E3a).
 
 ### Chạy lại một lượt
 
-Xóa **cả** các dòng của lượt đó trong `results/E3_<Model>.csv` **và** thư mục `checkpoints/E3/<Model>/<dataset>_seed_<k>/`,
+Xóa **cả** các dòng của lượt đó trong `results/E3/E3_<Model>.csv` **và** thư mục `checkpoints/E3/<Model>/<dataset>_seed_<k>/`,
 rồi chạy lại. Nếu chỉ xóa CSV, file `scores/` cũ có thể lẫn với file mới. Nếu chỉ xóa checkpoint, runner báo trùng.
 
 ## 4. Kiểm tra trước khi nộp
@@ -115,7 +115,7 @@ COLS = ["model", "variant", "dataset", "seed", "noise", "epoch",
         "auroc", "auprc", "f1", "flagged_rate", "runtime_s"]
 ok = True
 for model, ep in EPOCHS.items():
-    path = f"results/E3_{model}.csv"
+    path = f"results/E3/E3_{model}.csv"
     if not os.path.exists(path):
         print(f"[THIẾU] {path}"); ok = False; continue
     df = pd.read_csv(path)
@@ -155,7 +155,7 @@ Kết quả phải in `ĐẠT`, với số dòng 48 / 24 / 9 / 180 như bảng �
 ## 5. Tổng hợp bảng E3
 
 ```bash
-python scripts/summarize.py results/E3_*.csv --seeds 16 17 18 --out results/summary_E3.csv
+python scripts/summarize.py results/E3/E3_*.csv --seeds 16 17 18 --out results/E3/E3_summary.csv
 ```
 
 - Mỗi (model, variant, dataset) có hai dòng: `best_test` và `last`. **Bảng chính dùng `selection = last`** cho mọi model
@@ -170,7 +170,7 @@ Bảng AUROC gọn cho báo cáo:
 
 ```python
 import pandas as pd
-s = pd.read_csv("results/summary_E3.csv")
+s = pd.read_csv("results/E3/E3_summary.csv")
 s = s[(s.selection == "last") & ~((s.model == "DeepSVDD") & (s.variant != "upstream_eval_bn"))]
 s["AUROC"] = s.auroc_mean.map("{:.2f}".format) + " ± " + s.auroc_std.map("{:.2f}".format)
 print(s.pivot_table(index="model", columns="dataset", values="AUROC", aggfunc="first"))
@@ -178,7 +178,7 @@ print(s.pivot_table(index="model", columns="dataset", values="AUROC", aggfunc="f
 
 ## 6. Nộp
 
-1. **Commit vào PR E3b:** 4 file `results/E3_<Model>.csv` của E3b, `results/summary_E3.csv` và `results/manifest_E3b.csv`. Không commit
+1. **Commit vào PR E3b:** 4 file `results/E3/E3_<Model>.csv` của E3b, `results/E3/E3_summary.csv` và `results/E3/audit/manifest_E3b.csv`. Không commit
    `results/smoke_*.csv`, `checkpoints/`, `*.pt`, log hay dữ liệu.
 2. **Đưa lên Drive chung** `CS313_Nhom5/checkpoints/E3/`: file `E3b_checkpoints_36_runs.zip` do mục 5 của notebook tạo,
    gồm `checkpoints/E3/{AnomalyTransformer,DCdetector,TFMAE,MtsCID}/` (có `scores/` và **`model_last.pt`**, cần cho E5),

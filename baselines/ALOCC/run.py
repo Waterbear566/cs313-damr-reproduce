@@ -52,7 +52,7 @@ def main():
     ap.add_argument("--exp", default="E3")
     args = ap.parse_args()
 
-    csv_path = os.path.join(ROOT, "results", f"{args.exp}_{MODEL_NAME}.csv")
+    csv_path = os.path.join(ROOT, "results", args.exp, f"{args.exp}_{MODEL_NAME}.csv")
     if all(already_recorded(csv_path, MODEL_NAME, v, args.dataset, args.seed) for v in VARIANTS):
         print(f"BỎ QUA: {MODEL_NAME}/{args.dataset}/seed {args.seed} đã có trong {csv_path}")
         return

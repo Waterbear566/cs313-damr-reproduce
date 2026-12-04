@@ -221,7 +221,7 @@ def main():
         ROOT, "checkpoints", args.exp, MODEL_NAME,
         f"{args.dataset}_seed_{args.seed}"
     )
-    csv_path = os.path.join(ROOT, "results", f"{args.exp}_{MODEL_NAME}.csv")
+    csv_path = os.path.join(ROOT, "results", args.exp, f"{args.exp}_{MODEL_NAME}.csv")
     os.makedirs(run_dir, exist_ok=True)
 
     # Avoid silently appending duplicate epoch rows if the same run is repeated.

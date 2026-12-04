@@ -4,12 +4,12 @@ Chạy 03/12/2026 trên Kaggle, commit `32eebda` (`notebooks/e5_kaggle_run.ipynb
 single-scale (`--msasb_heads=1`, seed 16–18, 40 epoch, siêu tham số như E2). Các model khác chấm lại checkpoint
 PSM seed 16–18: DAMR full (E2), DAMR w/o MSASB (E4), Anomaly Transformer, MtsCID, MTGFlow (E3).
 
-- Từng lượt chấm: `results/E5_noise.csv` (epoch cuối), `results/E5_noise_best.csv` (DAMR, epoch `best_test`)
-- Tổng hợp: `results/E5_summary.csv`, `results/E5_summary_best.csv` (`python scripts/summarize_e5.py`)
-- Hình nhóm và hình bài báo đặt cạnh nhau: `figures/E5_PSM_noise.png`
+- Từng lượt chấm: `results/E5/E5_noise.csv` (epoch cuối), `results/E5/E5_noise_best.csv` (DAMR, epoch `best_test`)
+- Tổng hợp: `results/E5/E5_summary.csv`, `results/E5/E5_summary_best.csv` (`python scripts/summarize_e5.py`)
+- Hình nhóm và hình bài báo đặt cạnh nhau: `figures/plots/E5_PSM_noise.png`
 - Log: `logs/E5_PSM_DAMR_last.log`, `E5_PSM_DAMR_best.log`, `E5_PSM_baselines.log`; môi trường:
-  `results/environment_kaggle_E5.txt`
-- DAMR single-scale cũng được ghi vào `results/E4_DAMR_ablation.csv` và `E4_summary.csv` (biến thể `single_scale`)
+  `results/environment/environment_kaggle_E5.txt`
+- DAMR single-scale cũng được ghi vào `results/E4/E4_DAMR_ablation.csv` và `E4_summary.csv` (biến thể `single_scale`)
 
 Cách chấm: nhiễu σ·Z cộng sau StandardScaler, cùng một mảng Z cho mọi model và mọi σ; ngưỡng F1 lấy từ validation
 sạch. Số bài báo đọc bằng mắt từ Hình 5 (`configs/paper_fig5.csv`, sai số khoảng 0.5 điểm).
