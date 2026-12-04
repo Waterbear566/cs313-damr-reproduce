@@ -68,13 +68,15 @@ AUROC epoch cuối, trung bình seed 16–18, số bài báo trong ngoặc. Số
 | MtsCID | 56,9 (57,9) | 70,5 (69,6) | 73,4 (73,8) |
 | GANF | 59,7 (60,8) | 68,9 (72,5) | 66,1 (68,7) |
 | USAD | 59,7 (58,5) | 63,0 (70,2) | 72,0 (75,4) |
-| DeepSVDD | 50,5 (52,9) | 56,1 (75,1) | 74,8 (77,6) |
+| DeepSVDD | 46,9 (52,9) | 67,5 (75,1) | 74,5 (77,6) |
 | DCdetector | 54,2 (58,7) | 55,8 (58,1) | 49,6 (50,2) |
 | TFMAE | 50,3 (55,3) | 54,3 (58,6) | 64,8 (64,8) |
 | ALOCC | 50,8 (57,3) | 49,2 (68,9) | 51,0 (58,3) |
 
-- Phần lớn baseline nằm trong khoảng vài điểm so với bài báo. Lệch lớn: ALOCC (PSM −19,7), DeepSVDD (PSM −19,0), USAD (PSM −7,2).
-- Ở epoch cuối, DAMR **không đứng đầu trên PSM** (thua Anomaly Transformer, MTGFlow, MtsCID) và trên MSL chỉ ngang MTGFlow. DAMR chỉ đứng đầu trên SMD.
+- DeepSVDD dùng biến thể `upstream_eval_bn` (bảng chính, xem `docs/E3a_NHK_README.md`). Bản trước của bảng này lấy trung bình gộp cả biến thể tham khảo `mtgflow_repo_cnn_no_pretrain` nên ra 50,5 / 56,1 / 74,8.
+- Phần lớn baseline nằm trong khoảng vài điểm so với bài báo. Lệch lớn: ALOCC (PSM −19,7), DeepSVDD (PSM −7,6), USAD (PSM −7,2).
+- Ở epoch cuối, DAMR **không đứng đầu trên PSM**: xếp thứ 6, sau Anomaly Transformer, MTGFlow, MtsCID, GANF và DeepSVDD. Trên MSL, DAMR đứng thứ hai, chỉ ngang MTGFlow. DAMR chỉ đứng đầu trên SMD.
+- Bảng trình bày giống Bảng 2 bài báo (mean ± std, in đậm và gạch chân): `python scripts/make_table2.py` sinh ra `figures/table2_last.{md,tex}` (chính) và `figures/table2_best_test.{md,tex}` (phụ). Với `best_test`, DAMR đứng đầu cả 3 dataset (PSM 74,6, MSL 70,9, SMD 79,4).
 
 ## E4 – Ablation DAMR (Bảng 3, 4)
 
