@@ -37,7 +37,7 @@ cùng hàm metric → một schema CSV → một script tổng hợp. Chỉ ph�
 | 3. Biến thể ablation (E4) | `scripts/run_e4.sh`, cờ `--global_filter`, `--fixed_temp` | Xong: 5 biến thể × seed 16–18 (`results/E4_DAMR_ablation.csv`, `E4_summary.csv`), nhận xét ở `docs/E4_ket_qua.md` |
 | 3. Baseline (E3a, E3b) | `baselines/_template/run.py`, `baselines/README.md` | E3a: xong 45 lượt (`results/E3_<Model>.csv`, có F1 P99), code Colab trong `baselines/<tên>/colab_E3a/`. E3b: xong 36 lượt (`scripts/run_e3b.sh`, `notebooks/e3b_kaggle_run.ipynb`); bảng gộp E3a + E3b ở `results/summary_E3.csv` |
 | 3. Nhiễu (E5) | `scripts/run_e5.py` (DAMR), `scripts/run_e5_baselines.py` (MtsCID, MTGFlow, AT), `common.data.TestNoise`, `scripts/summarize_e5.py`, `notebooks/e5_kaggle_run.ipynb` | Xong: PSM seed 16–18, σ ∈ {0, 0.5, 1, 1.5, 2} (`results/E5_noise.csv`, `E5_summary.csv`), nhận xét ở `docs/E5_ket_qua.md`. Chấm lại checkpoint, không train (trừ DAMR single-scale `--msasb_heads=1`) |
-| 3. t-SNE (E6) | `scripts/e6_*.py`, `notebooks/e6_kaggle_run.ipynb` (PR #16, chưa merge) | Có kết quả trên Kaggle; đã review 04/12/2026, chờ sửa (import, checkpoint `model_last.pt`) |
+| 3. t-SNE (E6) | `scripts/e6_*.py`, `notebooks/e6_kaggle_run.ipynb` (PR #16, chưa merge) | Đã sửa theo review; mặc định `model_last.pt`, kết quả ở `results/E6/<last\|best_test>/`. Có bản `best_test` (`model.pt`), chờ chạy lại bản `last` |
 | 4. Metric và ghi kết quả | `common/metrics.py`, `common/results.py` | Có, dùng thật trong E2 |
 | 5. Tổng hợp | `scripts/summarize.py` (`--seeds`), `configs/paper_results.csv` | Có, dùng thật trong E2. `paper_results.csv` có đủ Bảng 2, 3, 4, 7 (đã đối chiếu PDF) |
 | 6. Hình và bảng | — | Chưa có (Trung Hiếu) |
