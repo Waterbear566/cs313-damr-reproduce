@@ -59,6 +59,25 @@ Mỗi baseline lấy đúng biến thể dùng cho bảng chính, khai báo tron
 
 Kết luận "DAMR đứng đầu" của bài báo chỉ tái hiện được khi chọn epoch theo tập test. Với các baseline E3a, `best_test` trùng `last` vì runner chỉ ghi epoch cuối.
 
+#### Bảng 2 phụ – chọn epoch theo test (`best_test`)
+
+AUROC (%), mean ± std (ddof = 1) trên seed 16, 17, 18; lấy từ `figures/table2_best_test.md`. In đậm: cao nhất; gạch chân: cao thứ hai. Epoch được chọn bằng nhãn test (giống code gốc) nên bảng này **chỉ để tham chiếu**, không thay bảng chính `last`.
+
+| Method | PSM | MSL | SMD |
+|---|---|---|---|
+| DeepSVDD | 67,5 ± 5,6 | 46,9 ± 2,7 | 74,5 ± 2,1 |
+| ALOCC | 49,2 ± 7,3 | 50,8 ± 4,4 | 51,0 ± 4,0 |
+| USAD | 63,0 ± 0,1 | 59,7 ± 0,1 | 72,0 ± 0,2 |
+| GANF | 68,9 ± 3,2 | 59,7 ± 1,1 | 66,1 ± 1,6 |
+| Anomaly Transformer | <u>72,2 ± 0,9</u> | 56,4 ± 0,5 | <u>78,3 ± 0,4</u> |
+| DCdetector | 55,8 ± 1,9 | 60,6 ± 3,0 | 49,7 ± 0,8 |
+| MTGFlow | 71,1 ± 2,5 | <u>68,2 ± 3,2</u> | 66,0 ± 0,8 |
+| TFMAE | 54,3 ± 4,3 | 50,3 ± 4,9 | 64,8 ± 0,7 |
+| MtsCID | 70,8 ± 1,3 | 57,1 ± 0,9 | 74,6 ± 0,1 |
+| DAMR | **74,6 ± 5,3** | **70,9 ± 2,1** | **79,4 ± 1,2** |
+
+So với `last`, chỉ DAMR, Anomaly Transformer, DCdetector và MtsCID đổi số; các baseline còn lại giống hệt bảng chính. Std của DAMR trên PSM tăng từ 3,8 lên 5,3.
+
 ### Bảng 3 – Ablation MSASB
 
 Ở `last`, bỏ MSASB, MSASB(G) hay MSASB(L) làm AUROC lệch bản đầy đủ từ −0,6 đến +0,9 điểm, nhỏ hơn std giữa các seed. Trên MSL, bản bỏ MSASB còn cao nhất (68,5). Trên SMD, mọi biến thể trùng nhau (77,9) vì learning rate SMD là `1e-6`, mô hình gần như không rời điểm khởi tạo. Vì vậy **không tái hiện được** tác dụng của MSASB.
