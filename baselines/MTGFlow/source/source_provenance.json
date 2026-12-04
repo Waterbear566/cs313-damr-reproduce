@@ -1,0 +1,23 @@
+{
+  "repository": "https://github.com/zqhang/MTGFLOW",
+  "commit": "f8cb9ea225fd7e64cfb4556dae3525accac285f5",
+  "files": {
+    "MTGFLOW/models/MTGFLOW.py": {
+      "url": "https://raw.githubusercontent.com/zqhang/MTGFLOW/f8cb9ea225fd7e64cfb4556dae3525accac285f5/models/MTGFLOW.py",
+      "sha256": "a24f73293558029010626b7a1faf42f17a6df20874c2c06f632a628889bba5d2",
+      "bytes": 8131
+    },
+    "MTGFLOW/models/NF.py": {
+      "url": "https://raw.githubusercontent.com/zqhang/MTGFLOW/f8cb9ea225fd7e64cfb4556dae3525accac285f5/models/NF.py",
+      "sha256": "7fce45864832c38d52e43253dd82e3e5c4dcea69b14ec19cbe5efc28276e3144",
+      "bytes": 16995
+    },
+    "MTGFLOW/LICENSE": {
+      "url": "https://raw.githubusercontent.com/zqhang/MTGFLOW/f8cb9ea225fd7e64cfb4556dae3525accac285f5/LICENSE",
+      "sha256": "23a15f9f18973b2376cb281cb3bba6fea79c80c1af79982a48920b40f3a25f4f",
+      "bytes": 1068
+    }
+  },
+  "patch_reason": "unused Python 3.13/headless imports + isolated NF import",
+  "architecture_or_loss_changed": false
+}

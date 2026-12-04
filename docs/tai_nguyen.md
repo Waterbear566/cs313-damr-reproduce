@@ -1,6 +1,6 @@
 # Tài nguyên cần tải
 
-Cập nhật: 23/11/2026. Link đánh dấu **(chưa xác minh)** cần kiểm tra lại trước khi dùng.
+Cập nhật: 04/12/2026. Hai link trước đây ghi "chưa xác minh" (ALOCC, TFMAE) đã kiểm tra lại: repo tồn tại và đúng bài báo.
 
 ## Code của tác giả
 
@@ -31,13 +31,13 @@ Lưu ý:
 | Nhóm | Phương pháp | Link |
 |---|---|---|
 | E3a | DeepSVDD | https://github.com/lukasruff/Deep-SVDD-PyTorch |
-| E3a | ALOCC | https://github.com/khalooei/ALOCC-CVPR2018 **(chưa xác minh)** |
+| E3a | ALOCC | https://github.com/khalooei/ALOCC-CVPR2018 (bản gốc cho ảnh; nhóm dùng bản cài trong MTGFlow, xem `baselines/ALOCC/README.md`) |
 | E3a | USAD | https://github.com/manigalati/usad |
 | E3a | GANF | https://github.com/EnyanDai/GANF |
 | E3a | MTGFlow | https://github.com/zqhang/mtgflow |
 | E3b | Anomaly Transformer | https://github.com/thuml/Anomaly-Transformer |
 | E3b | DCdetector | https://github.com/DAMO-DI-ML/KDD2023-DCdetector |
-| E3b | TFMAE | https://github.com/LMissher/TFMAE **(chưa xác minh)** |
+| E3b | TFMAE | https://github.com/LMissher/TFMAE (đã dùng ở E3b, commit `b1e794c`) |
 | E3b | MtsCID | https://github.com/ilwoof/MtsCID |
 
 Lưu ý:
