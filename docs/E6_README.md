@@ -10,7 +10,7 @@ E6 chỉ chạy inference trên checkpoint E2/E4 đã lưu, **không train lại
 | `model.pt` | Epoch có AUROC test tốt nhất (logic gốc của `DAMR/train.py`) | Bảng phụ | `results/E6/best_test/` |
 
 - `results/E6/best_test/` là lần chạy Kaggle đầu tiên (với `model.pt`). PSM seed 16 dùng checkpoint ở **epoch 1**, nên độ tương đồng giữa các head ở bảng này phần lớn phản ánh trọng số gần khởi tạo.
-- `results/E6/last/` cần chạy lại notebook với `CHECKPOINT_FILE = "model_last.pt"` (mặc định).
+- `results/E6/last/` chạy trên Kaggle ngày 04/12/2026 với `model_last.pt` (epoch 40 ở mọi checkpoint).
 - Đường dẫn trong CSV/JSON là tương đối: checkpoint ghi từ `checkpoints/...`, hình ghi tương đối với thư mục `tsne_msl/`. Các file log giữ nguyên đường dẫn Kaggle như lúc chạy.
 - Mỗi dòng kết quả có cột `checkpoint_file` cho biết nó đến từ loại checkpoint nào.
 
@@ -93,7 +93,33 @@ Trên Kaggle (GPU T4), dùng `notebooks/e6_kaggle_run.ipynb`:
 - `A` được nạp từ checkpoint và truyền vào `forward()` để giữ đúng interface của repo; phiên bản `DAMR.forward()` hiện tại nhận `A` nhưng không sử dụng nó trong thân hàm.
 - `AdaptiveTemperature` không tham gia tạo embedding trong `DAMR.forward()`; module này chỉ được dùng trong contrastive loss lúc train. Vì vậy E6 không cần khôi phục hay chạy module temperature.
 
-## Nhận xét sơ bộ (bản `best_test`, cần xác nhận lại với `model_last.pt`)
+## Kết quả và nhận xét
 
-- t-SNE trên MSL: `silhouette_embedding` của `wo_temp_multihead` (0.10–0.12) cao hơn bản full (−0.04 đến 0.04) ở cả 3 seed, **ngược với Hình 3 của bài báo** (bản full được cho là tách Normal/Anomaly tốt hơn). Đây không phải lỗi code; cần chạy lại với `model_last.pt` rồi mới kết luận.
-- Độ tương đồng giữa các head trên PSM gần 0 (vd. Head 1–Head 2: −0.018 ± 0.160), nhưng nhiều checkpoint `model.pt` rơi vào epoch đầu (seed 16 là epoch 1), nên chưa phản ánh điều mô hình học được.
+Kết quả chính: `results/E6/last/` (chạy Kaggle 04/12/2026, commit `6cc60f1`, mọi checkpoint ở epoch 40). Bảng phụ: `results/E6/best_test/`.
+
+### t-SNE trên MSL (seed 16–18)
+
+`silhouette_embedding` (cosine, trên embedding gốc; càng cao càng tách Normal/Anomaly tốt), mean ± std qua 3 seed:
+
+| Mô hình | `last` (chính) | `best_test` (phụ) |
+|---|---|---|
+| DAMR full (E2, 3 head) | −0.001 ± 0.070 | −0.007 ± 0.041 |
+| w/o α(τ) & MPs (E4, 1 head) | **0.140 ± 0.043** | 0.107 ± 0.012 |
+
+- Bản bỏ temperature và multi-head tách lớp tốt hơn bản full ở **cả 3 seed** và ở cả hai loại checkpoint. Điều này **ngược với Hình 3 của bài báo**, nơi bản full được cho là tách Normal/Anomaly rõ hơn.
+- Bản full gần 0, tức trong không gian embedding hai lớp gần như trộn lẫn.
+- `silhouette_tsne` (trên tọa độ 2D) âm hoặc gần 0 ở mọi panel, nên nhìn bằng mắt trên hình t-SNE khó thấy tách lớp rõ ở cả hai bản.
+- Không phải lỗi code: cả hai bản dùng cùng tập cửa sổ test và cùng cách lấy embedding (trung bình các head, như `get_features()`). Cũng lưu ý điểm bất thường của DAMR là khoảng cách kNN, không trực tiếp là độ tách lớp toàn cục mà silhouette đo, nên silhouette thấp không mâu thuẫn với AUROC.
+
+### Độ tương đồng cosine giữa các head trên PSM (seed 16–25)
+
+| Cặp head | `last` (chính) | `best_test` (phụ) |
+|---|---|---|
+| Head 1 – Head 2 | 0.003 ± 0.112 | −0.018 ± 0.160 |
+| Head 1 – Head 3 | 0.010 ± 0.152 | 0.086 ± 0.062 |
+| Head 2 – Head 3 | 0.037 ± 0.085 | 0.012 ± 0.164 |
+
+- Ở epoch cuối, cosine trung bình giữa mọi cặp head gần 0. Trong từng seed giá trị dao động từ −0.22 đến 0.26 và đổi dấu tùy seed, nên không có cặp head nào giống nhau một cách ổn định. Các head cho embedding gần như trực giao, tức đa dạng.
+- Giá trị trên cửa sổ Normal và Anomaly gần như bằng nhau, nên độ đa dạng giữa các head không phụ thuộc nhãn.
+- Kết quả `best_test` trước đây dùng checkpoint epoch 1–7. Kết luận "các head khác nhau" giờ đứng vững cả ở epoch 40, không còn bị nghi là do trọng số gần khởi tạo.
+- Chưa đối chiếu được với Bảng 5 vì số của bảng này chưa có trong `configs/paper_results.csv`.

@@ -1,0 +1,7 @@
+seed,model,checkpoint_file,checkpoint,checkpoint_epoch,test_auroc_at_save,n_test_windows,n_tsne_points,normal_points,anomaly_points,perplexity,silhouette_embedding,silhouette_tsne,plot
+16,DAMR_full_E2,model_last.pt,checkpoints/E2/MSL_seed_16/saved_models/model_last.pt,40,0.6833177654101038,7367,3000,2597,403,30.0,0.0794994980096817,0.004436028655618429,seed_16/E6_MSL_tsne_comparison_seed_16.png
+16,DAMR_wo_temp_multihead_E4,model_last.pt,checkpoints/E4/MSL_wo_temp_multihead_seed_16/saved_models/model_last.pt,40,0.6776564790303878,7367,3000,2597,403,30.0,0.13023445010185242,-0.047570109367370605,seed_16/E6_MSL_tsne_comparison_seed_16.png
+17,DAMR_full_E2,model_last.pt,checkpoints/E2/MSL_seed_17/saved_models/model_last.pt,40,0.6654971700305746,7367,3000,2597,403,30.0,-0.03845302388072014,0.004554396495223045,seed_17/E6_MSL_tsne_comparison_seed_17.png
+17,DAMR_wo_temp_multihead_E4,model_last.pt,checkpoints/E4/MSL_wo_temp_multihead_seed_17/saved_models/model_last.pt,40,0.6455751428142937,7367,3000,2597,403,30.0,0.1874605119228363,-0.05273729935288429,seed_17/E6_MSL_tsne_comparison_seed_17.png
+18,DAMR_full_E2,model_last.pt,checkpoints/E2/MSL_seed_18/saved_models/model_last.pt,40,0.6792232589211968,7367,3000,2597,403,30.0,-0.043964873999357224,-0.08534939587116241,seed_18/E6_MSL_tsne_comparison_seed_18.png
+18,DAMR_wo_temp_multihead_E4,model_last.pt,checkpoints/E4/MSL_wo_temp_multihead_seed_18/saved_models/model_last.pt,40,0.6541052391610316,7367,3000,2597,403,30.0,0.10314656794071198,-0.0682244822382927,seed_18/E6_MSL_tsne_comparison_seed_18.png
