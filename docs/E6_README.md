@@ -79,7 +79,7 @@ Mặc định ghi vào `results/E6/<tag>/` (đổi thư mục gốc bằng `OUTP
 
 Trên Kaggle (GPU T4), dùng `notebooks/e6_kaggle_run.ipynb`:
 1. Kiểm tra GPU T4, cài `lightning`, `timm`, `torchmetrics` (giữ nguyên `torch`/CUDA của Kaggle) và lưu `environment_kaggle.txt`.
-2. Copy repository từ `/kaggle/input` sang `/kaggle/working/repo`. Nếu không có repo input thì clone nhánh `main`; khi `main` chưa có script E6 thì clone nhánh `e6-tsne-head_simarlity`. Chuẩn hóa line-ending LF cho `scripts/*.sh`.
+2. Copy repository từ `/kaggle/input` sang `/kaggle/working/repo`. Nếu không có repo input thì clone nhánh `main` từ GitHub. Chuẩn hóa line-ending LF cho `scripts/*.sh`.
 3. Symlink dữ liệu MSL/PSM vào `DAMR/data/` và kiểm tra bằng `scripts/check_data.py`.
 4. Tìm file `CHECKPOINT_FILE` (mặc định `model_last.pt`) của E2/E4 trong `/kaggle/input` và lập chỉ mục symlink theo từng seed vào `/kaggle/working/e6_checkpoints/` (hỗ trợ trường hợp 10 seed PSM nằm ở nhiều dataset/zip khác nhau).
 5. Chạy Module 1 và Module 2 với output stream trực tiếp, hiển thị đầy đủ hình ảnh, bảng CSV và nội dung log.

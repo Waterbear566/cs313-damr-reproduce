@@ -79,7 +79,7 @@ pip install -r requirements.txt
 | CUDA | 12.1 | 13.0 |
 | GPU | 8 × A30 | 1 × T4 |
 
-Danh sách gói đầy đủ lúc chạy: `results/environment_kaggle.txt` (E2–E4), `results/environment_kaggle_E5.txt` (E5).
+Danh sách gói đầy đủ lúc chạy: `results/environment_kaggle.txt` (E2–E4), `results/environment_kaggle_E5.txt` (E5), `results/environment_kaggle_E6.txt` (E6).
 
 ---
 
@@ -108,7 +108,7 @@ Link tải dữ liệu, code baseline và môi trường: [`docs/tai_nguyen.md`]
 | Mã | Thí nghiệm | Trong bài báo | Số lần train | Người làm |
 |---|---|---|---|---|
 | E1 | Thống kê dataset: số điểm, số chiều, tỉ lệ bất thường | Bảng 1 | 0 | Hoàng Khang |
-| E2 | DAMR như code công bố, lưu điểm mỗi epoch và checkpoint | Bảng 2 (dòng DAMR) | 9 (3 dataset × 3 seed) | Mạnh Hùng |
+| E2 | DAMR như code công bố, lưu điểm mỗi epoch và checkpoint | Bảng 2 (dòng DAMR) | 30 (3 dataset × 10 seed) | Mạnh Hùng |
 | E3a | Nhóm A: DeepSVDD, ALOCC, USAD, GANF, MTGFlow | Bảng 2 | 45 | Hoàng Khang |
 | E3b | Nhóm B: Anomaly Transformer, DCdetector, TFMAE, MtsCID | Bảng 2 | 36 | Minh Hoàng |
 | E4 | Ablation: w/o MSASB, w/o MSASB(G), w/o MSASB(L), τ = 0.25 cố định, bỏ cả temperature và multi-head | Bảng 3, 4 | 45 (5 × 3 × 3) | Mạnh Hùng |
@@ -132,7 +132,11 @@ python3 main.py --dataset=PSM --data_path=./data/psm --seed=16 --device=cuda:0 -
   2>&1 | tee ../logs/E2_PSM_seed16.log
 ```
 
-Learning rate tác giả dùng cho từng dataset: PSM `1e-4`, MSL `5e-4`, SMD `1e-6`, SWaT `5e-5`, WADI `1e-4`. Về ablation (E4): `bash scripts/run_e4.sh PSM 0` chạy 5 biến thể × 3 seed. Code gốc có cờ `--MSASB`, `--adaptive_filter`, `--num_heads`; nhóm thêm `--global_filter` và `--fixed_temp` (mặc định giữ nguyên code gốc, xem mục 12 của `docs/code_vs_paper.md`). Bản `full` chính là E2.
+Learning rate tác giả dùng cho từng dataset: PSM `1e-4`, MSL `5e-4`, SMD `1e-6`, SWaT `5e-5`, WADI `1e-4`. Về ablation (E4): `bash scripts/run_e4.sh PSM 0` chạy 5 biến thể × 3 seed. Code gốc có cờ `--MSASB`, `--adaptive_filter`, `--num_heads`; nhóm thêm `--global_filter` và `--fixed_temp` (mặc định giữ nguyên code gốc, xem mục 12 của `docs/code_vs_paper.md`). Bản `full` chính là E2. Trên Kaggle: `notebooks/e4_kaggle_run.ipynb`.
+
+**E5, E6** (chấm lại checkpoint có sẵn, không train lại trừ 3 lượt DAMR single-scale của E5): E5 dùng `notebooks/e5_kaggle_run.ipynb`, cách chạy và kết quả ở [`docs/E5_ket_qua.md`](docs/E5_ket_qua.md); E6 dùng `notebooks/e6_kaggle_run.ipynb` hoặc `scripts/run_e6_tsne.sh`, `scripts/run_e6_head_similarity.sh`, xem [`docs/E6_README.md`](docs/E6_README.md).
+
+**Tổng hợp kết quả E1–E6:** [`docs/tong_hop_E1_E6.md`](docs/tong_hop_E1_E6.md).
 
 **Chạy E2 bằng script của nhóm** (seed 16, 17, 18, learning rate theo tác giả, có ghi log mở rộng; `SEEDS="16 17 ... 25" bash scripts/run_e2.sh ...` để chạy 10 seed):
 
