@@ -4,12 +4,13 @@
     Bảng 3  ablation MSASB                <- results/E2_summary.csv + results/E4_summary.csv
     Bảng 4  ablation temperature / head   <- results/E2_summary.csv + results/E4_summary.csv
     Bảng 5  cosine giữa các head (PSM)    <- results/E6/<selection>/head_similarity_psm/
+    Bảng 8  ngưỡng tần số θ đã học       <- results/E2_theta.csv (chạy scripts/extract_theta.py trước)
     Hình 3  silhouette t-SNE (MSL, phụ)   <- results/E6/<selection>/tsne_msl/tsne_summary.csv
 
 Cách dùng (từ gốc repo):
     python scripts/make_tables.py
 
-Output trong figures/: table1.{md,tex}, table3_<sel>.{md,tex}, table4_<sel>.{md,tex},
+Output trong figures/: table1.{md,tex}, table8.{md,tex}, table3_<sel>.{md,tex}, table4_<sel>.{md,tex},
 table5_<sel>.{md,tex}, table_tsne_<sel>.{md,tex} với <sel> = last (chính), best_test (phụ).
 AUROC theo %, mean ± std (ddof = 1) trên các seed; in đậm cao nhất, gạch chân cao thứ hai mỗi cột.
 """
@@ -50,7 +51,7 @@ def write(name, md, tex):
 def tex_escape(s):
     return (s.replace("_", "\\_").replace("%", "\\%").replace("&", "\\&").replace("#", "\\#")
             .replace("α(τ)", "$\\alpha(\\tau)$")
-            .replace("τ", "$\\tau$").replace("–", "--"))
+            .replace("τ", "$\\tau$").replace("θ", "$\\theta$").replace("–", "--"))
 
 
 def md_table(header, rows):
@@ -264,8 +265,80 @@ def table_tsne(selection):
     write(f"table_tsne_{selection}", md, tex)
 
 
+# ---------------------------------------------------------------- Bảng 8
+T8_DATASETS = ["MSL", "PSM", "SMD", "SWaT", "WADI"]  # thứ tự như Bảng 8 bài báo
+MAIN_SEEDS, FALLBACK_SEEDS = ["16", "17", "18"], ["0", "1", "2"]
+
+
+def table8():
+    """θ của mỗi checkpoint = trung bình 6 scale; rồi mean ± std giữa các seed.
+    Dùng seed 16–18 nếu đủ checkpoint, nếu không thì tạm dùng seed 0–2 (ghi rõ trong bảng)."""
+    theta = {}
+    for r in read_csv("results", "E2_theta.csv"):
+        theta.setdefault((r["dataset"], r["selection"], r["seed"]), []).append(float(r["theta"]))
+    paper = {r["dataset"]: float(r["theta"]) for r in read_csv("configs", "paper_table8.csv")}
+
+    stats, used, ranges = {}, {}, {}
+    for d in T8_DATASETS:
+        for seeds in (MAIN_SEEDS, FALLBACK_SEEDS):
+            if all((d, "last", s) in theta for s in seeds):
+                used[d] = seeds
+                break
+        if d not in used:
+            continue
+        for sel in SELECTIONS:
+            per_seed = [statistics.mean(theta[(d, sel, s)]) for s in used[d]]
+            stats[(d, sel)] = (statistics.mean(per_seed), statistics.stdev(per_seed))
+            allv = [v for s in used[d] for v in theta[(d, sel, s)]]
+            ranges[(d, sel)] = (min(allv), max(allv))
+
+    def row(label, sel, pm):
+        cells = []
+        for d in T8_DATASETS:
+            if (d, sel) not in stats:
+                cells.append("–")
+                continue
+            mu, sd = stats[(d, sel)]
+            mark = "" if used[d] == MAIN_SEEDS else "*"
+            cells.append(f"{mu:.3f}{pm}{sd:.3f}{mark}")
+        return [label] + cells
+
+    def seed_label(d):
+        return "–" if d not in used else ", ".join(used[d])
+
+    header = ["Datasets"] + T8_DATASETS
+    md_rows = [row("θ nhóm, `last`", "last", "±"), row("θ nhóm, `best_test`", "best_test", "±"),
+               ["θ bài báo"] + [f"{paper[d]:.2f}" for d in T8_DATASETS],
+               ["Seed"] + [seed_label(d) for d in T8_DATASETS]]
+    range_rows = [["Min – max giữa 6 scale, `last`"]
+                  + [f"{ranges[(d, 'last')][0]:.3f} – {ranges[(d, 'last')][1]:.3f}" if (d, "last") in ranges
+                     else "–" for d in T8_DATASETS]]
+    fallback = [d for d in used if used[d] != MAIN_SEEDS]
+    note = (f"\\* {', '.join(fallback)}: chưa có checkpoint seed 16–18 trên máy chạy script, tạm dùng seed 0–2 "
+            "(lượt phụ, cùng cấu hình). Giải nén `e2_outputs_seeds16-25.zip` vào `checkpoints/E2/` rồi chạy lại "
+            "`scripts/extract_theta.py` và script này để thay bằng seed 16–18." if fallback else "")
+    md = "\n".join([
+        "# Bảng 8 tái hiện – Ngưỡng tần số θ đã học", "", HEADER,
+        "Nguồn: `results/E2_theta.csv` (trích từ checkpoint E2 bằng `scripts/extract_theta.py`), "
+        "số bài báo: `configs/paper_table8.csv`.",
+        "θ (`threshold_param` của MSASB) khởi tạo bằng 1,0, mỗi scale phổ một giá trị. θ của một checkpoint "
+        "là trung bình 6 scale, rồi lấy mean ± std giữa các seed.", "",
+        md_table(header, md_rows), "", md_table(header, range_rows), "", note, ""])
+    tex_rows = [[tex_escape(c.replace("`", "")) for c in r] for r in
+                [row("θ nhóm, last", "last", "±"), row("θ nhóm, best_test", "best_test", "±")]]
+    tex_rows = [[c.replace("±", "$\\pm$").replace("*", "$^*$") for c in r] for r in tex_rows]
+    tex_rows.append(["$\\theta$ bài báo"] + [f"{paper[d]:.2f}" for d in T8_DATASETS])
+    caption = "Ngưỡng tần số $\\theta$ đã học (trung bình 6 scale), mean $\\pm$ std giữa các seed."
+    if fallback:
+        caption += " $^*$Seed 0--2."
+    tex = tex_table(caption, "tab:table8", header, tex_rows, "l" + "c" * len(T8_DATASETS),
+                    midrule_before=(2,))
+    write("table8", md, tex)
+
+
 def main():
     table1()
+    table8()
     for sel in SELECTIONS:
         ablation_table(3, TABLE3, "Ablation MSASB", sel)
         ablation_table(4, TABLE4, "Ablation adaptive temperature và multi-head", sel)

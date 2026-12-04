@@ -4,11 +4,11 @@ Cập nhật: 04/12/2026. Tài liệu này mô tả các bảng trong `figures/`
 
 ## Sinh lại bảng
 
-Chạy từ gốc repo. Không cần GPU, không cần checkpoint, chỉ đọc file CSV đã commit:
+Chạy từ gốc repo. Không cần GPU, không cần checkpoint, chỉ đọc file CSV đã commit. Riêng Bảng 8 cần chạy `scripts/extract_theta.py` một lần để lấy θ từ checkpoint (xem mục Bảng 8):
 
 ```bash
 python scripts/make_table2.py   # Bảng 2
-python scripts/make_tables.py   # Bảng 1, 3, 4, 5 và bảng silhouette t-SNE
+python scripts/make_tables.py   # Bảng 1, 3, 4, 5, 8 và bảng silhouette t-SNE
 ```
 
 Chạy lại sau mỗi lần sửa `results/` hoặc `configs/`. **Không sửa tay** các file trong `figures/table*`, vì lần chạy sau sẽ ghi đè.
@@ -22,6 +22,7 @@ Chạy lại sau mỗi lần sửa `results/` hoặc `configs/`. **Không sửa 
 | Bảng 3 | Ablation MSASB | `table3_<sel>.{md,tex}` | `results/E2_summary.csv`, `results/E4_summary.csv` | `configs/paper_results.csv` |
 | Bảng 4 | Ablation adaptive temperature, multi-head | `table4_<sel>.{md,tex}` | như Bảng 3 | `configs/paper_results.csv` |
 | Bảng 5 | Độ tương đồng giữa các head trên PSM | `table5_<sel>.{md,tex}` | `results/E6/<sel>/head_similarity_psm/final_head_ablation.csv` | `configs/paper_table5.csv` |
+| Bảng 8 | Ngưỡng tần số θ đã học | `table8.{md,tex}` | `results/E2_theta.csv` (từ `scripts/extract_theta.py`) | `configs/paper_table8.csv` |
 | Hình 3 (bổ sung) | Silhouette t-SNE trên MSL | `table_tsne_<sel>.{md,tex}` | `results/E6/<sel>/tsne_msl/tsne_summary.csv` | không có, Hình 3 chỉ có hình |
 | Hình 5 | Nhiễu Gaussian trên PSM | `E5_PSM_noise.png` | `results/E5_summary.csv` | `configs/paper_fig5.csv` |
 
@@ -87,6 +88,35 @@ Kết luận "DAMR đứng đầu" của bài báo chỉ tái hiện được kh
 
 Hình 3 của bài báo chỉ có hình, không có số. Nhóm thêm silhouette (cosine) giữa nhãn Normal và Anomaly để so sánh định lượng. Trên embedding gốc, bản bỏ temperature và multi-head đạt 0,140 ± 0,043 (`last`), còn DAMR đầy đủ chỉ −0,001 ± 0,070. Tức là bản rút gọn tách lớp tốt hơn, **ngược với Hình 3**. Hình t-SNE từng seed nằm ở `results/E6/<sel>/tsne_msl/`.
 
+### Bảng 8 – Ngưỡng tần số θ đã học
+
+θ là `threshold_param` trong MSASB (`DAMR/model.py`), khởi tạo bằng 1,0, mỗi scale phổ một giá trị (6 scale). Bài báo ghi một số cho mỗi dataset nên nhóm lấy trung bình 6 scale. 6 giá trị này gần như bằng nhau (lệch nhau dưới 0,015).
+
+Cách sinh bảng: `scripts/extract_theta.py` đọc θ từ checkpoint E2 và ghi ra `results/E2_theta.csv`, sau đó `make_tables.py` dựng `figures/table8.{md,tex}`. Script đọc thẳng từ file zip output Kaggle và không cần cài PyTorch:
+
+```bash
+python scripts/extract_theta.py --zip download/e2_outputs_seeds16-25.zip
+```
+
+| | MSL | PSM | SMD |
+|---|---|---|---|
+| θ nhóm, `last`, seed 16–18 | 0,856 ± 0,003 | 0,934 ± 0,001 | 0,996 ± 0,000 |
+| θ nhóm, `last`, seed 16–25 | 0,849 ± 0,009 | 0,935 ± 0,003 | 0,996 ± 0,000 |
+| θ bài báo | 0,83 | 0,93 | 0,77 |
+
+- PSM **khớp** bài báo và MSL **gần khớp**. SMD **lệch xa**: 0,996 so với 0,77.
+- **θ giảm theo learning rate × số bước, không phản ánh đặc trưng tần số của dataset.** Giới hạn trên của mức giảm là lr × số bước. Số bước = ⌊số cửa sổ train / 512⌋ × 40, vì DataLoader dùng `drop_last=True`.
+
+  | | lr | Số bước | Giảm tối đa (lr × bước) | θ giảm thực tế |
+  |---|---|---|---|---|
+  | SMD | 1e-6 | ~4.400 | 0,0044 | 0,0044 (100%) |
+  | PSM | 1e-4 | 800 | 0,080 | 0,065 (81%) |
+  | MSL | 5e-4 | 360 | 0,180 | 0,151 (84%) |
+
+  Mỗi bước Adam đẩy θ đi tối đa khoảng một lần lr. Ở cả 3 dataset, θ giảm gần sát giới hạn đó, nghĩa là gần như mọi bước đều đẩy θ xuống. Với lr = 1e-6 mà tác giả công bố cho SMD (`DAMR/run/run_SMD.sh`), θ không thể xuống tới 0,77 trong 40 epoch. Có thể bài báo đo θ với cấu hình SMD khác code công bố. Đây là suy luận từ số liệu, nhóm chưa kiểm chứng trực tiếp.
+- Bài báo (Phụ lục B.1) diễn giải θ khác nhau giữa các dataset là vì "θ thích nghi theo đặc trưng tần số". Số của nhóm cho thấy khác biệt này giải thích được hoàn toàn bằng learning rate và số bước train.
+- Với `best_test`, θ gần 1 (PSM 0,997, SMD 0,999) vì checkpoint rơi vào các epoch đầu. MSL đạt 0,936 vì checkpoint rơi vào epoch muộn hơn.
+
 ## Bảng bài báo chưa có trong repo
 
 | Bảng / Hình | Lý do |
@@ -94,7 +124,6 @@ Hình 3 của bài báo chỉ có hình, không có số. Nhóm thêm silhouette
 | Hình 4, Hình 7 (độ nhạy theo số scale, số head, số lớp) | Không nằm trong phạm vi E1–E6 |
 | Bảng 6 (thời gian suy luận) | Nhóm chạy trên GPU T4, bài báo dùng A30. `runtime_s` của các runner không cùng định nghĩa nên không so sánh được |
 | Bảng 7 (toàn bộ tập train hay lấy mẫu 10% cho kNN) | Code gốc mặc định lấy mẫu 10%, nên mọi số của nhóm ứng với dòng "10% sampling" (PSM 78,5, MSL 72,7, SMD 79,5). Nhóm không chạy dòng "Full training set" |
-| Bảng 8 (ngưỡng tần số θ đã học) | Chưa trích θ từ checkpoint. Có thể đọc từ `checkpoints/E2/` nếu cần |
 | Bảng 9 (ablation MSASB, CNN, LSTM) | Không nằm trong phạm vi E4 |
 
 ## Thêm hoặc sửa số bài báo
@@ -102,5 +131,6 @@ Hình 3 của bài báo chỉ có hình, không có số. Nhóm thêm silhouette
 - Bảng 2, 3, 4: sửa `configs/paper_results.csv` (cột `source` ghi "Bảng 2", "Bảng 3", "Bảng 4").
 - Bảng 1: sửa `configs/paper_table1.csv`.
 - Bảng 5: sửa `configs/paper_table5.csv`.
+- Bảng 8: sửa `configs/paper_table8.csv`.
 
-Số Bảng 1 và Bảng 5 được chép từ bản PDF bài báo trong kỷ yếu KDD '26 (trang 5142 và 5144).
+Số Bảng 1, 5, 8 được chép từ bản PDF bài báo trong kỷ yếu KDD '26 (trang 5142, 5144 và 5147).

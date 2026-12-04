@@ -138,7 +138,7 @@ Learning rate tác giả dùng cho từng dataset: PSM `1e-4`, MSL `5e-4`, SMD `
 
 **Tổng hợp kết quả E1–E6:** [`docs/tong_hop_E1_E6.md`](docs/tong_hop_E1_E6.md).
 
-**Bảng kết quả theo kiểu bài báo** (Bảng 1–5, Markdown và LaTeX trong `figures/`): chạy `python scripts/make_table2.py` và `python scripts/make_tables.py` từ gốc repo. Hai lệnh chỉ đọc CSV trong `results/` và `configs/`, không cần GPU. Mô tả từng bảng, cách đọc và lưu ý khi đưa vào báo cáo: [`docs/bang_ket_qua.md`](docs/bang_ket_qua.md).
+**Bảng kết quả theo kiểu bài báo** (Bảng 1–5 và 8, Markdown và LaTeX trong `figures/`): chạy `python scripts/make_table2.py` và `python scripts/make_tables.py` từ gốc repo. Hai lệnh chỉ đọc CSV trong `results/` và `configs/`, không cần GPU. Mô tả từng bảng, cách đọc và lưu ý khi đưa vào báo cáo: [`docs/bang_ket_qua.md`](docs/bang_ket_qua.md).
 
 **Chạy E2 bằng script của nhóm** (seed 16, 17, 18, learning rate theo tác giả, có ghi log mở rộng; `SEEDS="16 17 ... 25" bash scripts/run_e2.sh ...` để chạy 10 seed):
 

@@ -30,6 +30,7 @@ Cập nhật: 04/12/2026. Tài liệu này tóm tắt những gì repo đã làm
 | `python scripts/make_tables.py` | Bảng 1 | `table1.{md,tex}` |
 | | Bảng 3, 4 (kèm số bài báo và Δ so với bản full) | `table3_<sel>`, `table4_<sel>` |
 | | Bảng 5 | `table5_<sel>` |
+| | Bảng 8 (cần chạy `scripts/extract_theta.py` trước) | `table8` |
 | | Hình 3 (silhouette t-SNE, bổ sung) | `table_tsne_<sel>` |
 | `python scripts/make_table2.py` | Bảng 2 | `table2_<sel>` |
 
