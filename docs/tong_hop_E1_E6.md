@@ -21,7 +21,7 @@ Cập nhật: 04/12/2026. Tài liệu này tóm tắt những gì repo đã làm
   - Epoch được chọn theo AUROC trên tập test (`best_test`, `model.pt`, đúng cách code gốc làm) chỉ để ở bảng phụ.
   - F1 và flagged rate tính theo ngưỡng P99 của điểm bất thường trên tập validation.
 - Mọi số AUROC trong tài liệu này tính theo %. Số bài báo ghi trong ngoặc hoặc ở cột riêng (lấy từ `configs/paper_results.csv` và `configs/paper_fig5.csv`).
-- Checkpoint E2, E4 ở Drive chung (`checkpoints/E2/`, `checkpoints/E4/`). Checkpoint E3a, E3b ở `checkpoints/E3/`.
+- Checkpoint và output Kaggle ở Drive chung: `checkpoints/E2/e2_outputs_seeds16-25.zip`, `checkpoints/E3/` (E3a, E3b kèm manifest), `checkpoints/E4/e4_outputs.zip`, `checkpoints/E5/` (`e5_outputs.zip`, `e5_inputs_PSM.zip`), `checkpoints/E6/e6_outputs.zip`.
 
 ## E1 – Thống kê dataset (Bảng 1)
 

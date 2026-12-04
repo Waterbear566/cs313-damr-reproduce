@@ -13,7 +13,8 @@ Ký hiệu: ✅ xong · 🟡 đang làm · ⬜ chưa bắt đầu · ⏸ đang c
 - **E5:** đã chạy trên Kaggle (03/12/2026), kết quả và nhận xét ở [`E5_ket_qua.md`](E5_ket_qua.md).
 - **E6:** đã merge (PR #16, 04/12/2026). Kết quả chính `results/E6/last/` (`model_last.pt`), bảng phụ `results/E6/best_test/`, nhận xét ở [`E6_README.md`](E6_README.md).
 - **Chưa có:** script vẽ hình/bảng.
-- **Việc gấp nhất:** script vẽ hình/bảng; đưa `e5_outputs.zip`, `e5_inputs_PSM.zip` lên Drive chung `checkpoints/E5/` và output E6 (`e6_outputs.zip`) lên `checkpoints/E6/`.
+- **Việc gấp nhất:** script vẽ hình/bảng.
+- **Drive chung:** đã đủ checkpoint/output E2–E6 trong `checkpoints/E2/` … `checkpoints/E6/`.
 
 ---
 
@@ -26,8 +27,8 @@ Ký hiệu: ✅ xong · 🟡 đang làm · ⬜ chưa bắt đầu · ⏸ đang c
 | E3a | DeepSVDD, ALOCC, USAD, GANF, MTGFlow | Hoàng Khang | 45 | ✅ | Epoch cuối; F1/flagged rate P99. DeepSVDD chính: `upstream_eval_bn`. Xem `docs/E3a_NHK_README.md`. Checkpoint: Drive chung `checkpoints/E3/E3a_checkpoints_45_runs.zip` |
 | E3b | Anomaly Transformer, DCdetector, TFMAE, MtsCID | Minh Hoàng | 36 | ✅ | `results/E3_{AnomalyTransformer,DCdetector,TFMAE,MtsCID}.csv`, bảng gộp E3a + E3b `results/summary_E3.csv`. Epoch cuối; F1/flagged rate P99. Cách chạy và kiểm tra: [`E3b_huong_dan_ket_qua.md`](E3b_huong_dan_ket_qua.md). Checkpoint/scores: Drive chung `checkpoints/E3/E3b_checkpoints_36_runs.zip` (kèm `manifest_E3b.csv`, SHA256 từng checkpoint; bản sao manifest ở `results/manifest_E3b.csv`). Code chạy: commit `2e9ac41` (runner trùng bản trên main) |
 | E4 | Ablation (5 biến thể) | Mạnh Hùng, Huy Khang | 45 | ✅ | `results/E4_DAMR_ablation.csv`, `E4_summary.csv` (seed 16–18); nhận xét ở [`E4_ket_qua.md`](E4_ket_qua.md). Checkpoint: Drive chung `checkpoints/E4/e4_outputs.zip` |
-| E5 | Nhiễu Gaussian trên PSM (Hình 5): DAMR full / single-scale / w/o MSASB, MtsCID, MTGFlow, Anomaly Transformer; σ ∈ {0, 0.5, 1, 1.5, 2} | Huy Khang | 3 (DAMR single-scale) | ✅ | Kết quả: `results/E5_noise.csv`, `E5_summary.csv` (epoch cuối), `E5_noise_best.csv`, `E5_summary_best.csv` (DAMR `best_test`), hình `figures/E5_PSM_noise.png`; nhận xét ở [`E5_ket_qua.md`](E5_ket_qua.md). DAMR single-scale cũng ghi vào `E4_DAMR_ablation.csv`/`E4_summary.csv`. Output Kaggle: `e5_outputs.zip` (~123 MB, cần đưa lên Drive chung `checkpoints/E5/`). Input Kaggle: một file `e5_inputs_PSM.zip` (~317 MB, checkpoint PSM seed 16–18 của E2 full, E4 wo_MSASB, E3 AT/MtsCID/MTGFlow; cần đưa lên Drive chung `checkpoints/E5/`). Code MTGFlow (MIT, commit `f8cb9ea`) ở `baselines/MTGFlow/source/` vì lượt PSM trong zip E3a không kèm code. σ = 0 khớp E3 (AT, MtsCID, MTGFlow lệch 0.0000 ở cả 9 lượt); số bài báo đọc từ hình ở `configs/paper_fig5.csv` |
-| E6 | t-SNE trên MSL, độ tương đồng giữa các head | Huy Khang | 0 | ✅ | PR #16. Kết quả chính `results/E6/last/` (`model_last.pt`, epoch 40), bảng phụ `results/E6/best_test/` (`model.pt`); nhận xét ở [`E6_README.md`](E6_README.md). t-SNE MSL: bản w/o α(τ) & MPs tách lớp tốt hơn bản full (ngược Hình 3); cosine giữa các head trên PSM gần 0 |
+| E5 | Nhiễu Gaussian trên PSM (Hình 5): DAMR full / single-scale / w/o MSASB, MtsCID, MTGFlow, Anomaly Transformer; σ ∈ {0, 0.5, 1, 1.5, 2} | Huy Khang | 3 (DAMR single-scale) | ✅ | Kết quả: `results/E5_noise.csv`, `E5_summary.csv` (epoch cuối), `E5_noise_best.csv`, `E5_summary_best.csv` (DAMR `best_test`), hình `figures/E5_PSM_noise.png`; nhận xét ở [`E5_ket_qua.md`](E5_ket_qua.md). DAMR single-scale cũng ghi vào `E4_DAMR_ablation.csv`/`E4_summary.csv`. Output Kaggle: Drive chung `checkpoints/E5/e5_outputs.zip` (~123 MB). Input Kaggle: Drive chung `checkpoints/E5/e5_inputs_PSM.zip` (~317 MB, checkpoint PSM seed 16–18 của E2 full, E4 wo_MSASB, E3 AT/MtsCID/MTGFlow). Code MTGFlow (MIT, commit `f8cb9ea`) ở `baselines/MTGFlow/source/` vì lượt PSM trong zip E3a không kèm code. σ = 0 khớp E3 (AT, MtsCID, MTGFlow lệch 0.0000 ở cả 9 lượt); số bài báo đọc từ hình ở `configs/paper_fig5.csv` |
+| E6 | t-SNE trên MSL, độ tương đồng giữa các head | Huy Khang | 0 | ✅ | PR #16. Kết quả chính `results/E6/last/` (`model_last.pt`, epoch 40), bảng phụ `results/E6/best_test/` (`model.pt`); nhận xét ở [`E6_README.md`](E6_README.md). t-SNE MSL: bản w/o α(τ) & MPs tách lớp tốt hơn bản full (ngược Hình 3); cosine giữa các head trên PSM gần 0. Output Kaggle (cả `last`): Drive chung `checkpoints/E6/e6_outputs.zip` |
 
 Đã train 159 lượt (E2 30, E3a 45, E3b 36, E4 45, E5 3), chưa tính 9 lượt phụ E2 seed 0–2. E5, E6 chỉ chấm lại checkpoint.
 
@@ -66,7 +67,7 @@ Ký hiệu: ✅ xong · 🟡 đang làm · ⬜ chưa bắt đầu · ⏸ đang c
 - [x] ~~Chạy cùng E2 và E4 để chia tải GPU~~ (không còn cần: E2, E4 đã xong)
 - [x] Viết script E5: thêm nhiễu Gaussian vào test PSM, chấm bằng checkpoint có sẵn (DAMR + 3 baseline của Hình 5)
 - [x] Chạy notebook E5 trên Kaggle
-- [ ] Đưa `e5_outputs.zip` lên Drive chung `checkpoints/E5/`
+- [x] Đưa `e5_outputs.zip`, `e5_inputs_PSM.zip` lên Drive chung `checkpoints/E5/`, `e6_outputs.zip` lên `checkpoints/E6/`
 - [x] Viết script E6: t-SNE trên MSL, độ tương đồng giữa các head trên PSM (PR #16)
 - [x] Sửa PR #16 theo review (import, `model_last.pt`, `--resume`, đường dẫn tương đối, thư mục `results/E6/`)
 - [x] Chạy lại notebook E6 trên Kaggle với `model_last.pt`, đưa kết quả vào `results/E6/last/`
