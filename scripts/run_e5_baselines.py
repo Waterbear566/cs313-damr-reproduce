@@ -151,11 +151,14 @@ def main():
     device = torch.device(opt.device)
     data_path = opt.data_path or os.path.join(ROOT, DATA_DIRS[opt.dataset])
 
+    # Tìm đủ checkpoint TRƯỚC khi chấm: thiếu một cái thì dừng ngay, không để lại dòng dở dang trong CSV.
+    ckpts = {(name, seed): find_ckpt(name, opt.dataset, seed) for seed in opt.seeds for name in opt.models}
+
     for seed in opt.seeds:
         split = load_split(opt.dataset, data_path, seed=seed)
         noise = TestNoise(split.test, opt.noise_seed)
         for name in opt.models:
-            path = find_ckpt(name, opt.dataset, seed)
+            path = ckpts[(name, seed)]
             epoch, variant, score = LOADERS[name](path, split.n_sensor, device)
             print(f"\n=== {name} | {opt.dataset} seed {seed} | epoch {epoch} | {os.path.relpath(path, ROOT)} ===")
             val_scores = score(split.val)

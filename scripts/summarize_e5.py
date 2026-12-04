@@ -12,6 +12,9 @@ import argparse
 import csv
 import os
 import sys
+from collections import Counter
+
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # console Windows (cp1252) không in được tiếng Việt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from summarize import ROOT, pick_epochs, read_rows, summarize  # noqa: E402
@@ -36,7 +39,15 @@ def main():
     ap.add_argument("--out", default=os.path.join(ROOT, "results", "E5_summary.csv"))
     args = ap.parse_args()
 
-    picked, warnings = pick_epochs(read_rows(args.csv))
+    rows = read_rows(args.csv)
+    # Mỗi (model, variant, dataset, seed, noise) chỉ được có MỘT dòng. Nhiều dòng nghĩa là chạy lại mà không bỏ
+    # dòng cũ, hoặc gộp E5_noise.csv với E5_noise_best.csv; pick_epochs khi đó sẽ lặng lẽ lấy epoch lớn nhất.
+    seen = Counter((r["model"], r["variant"], r["dataset"], r["seed"], float(r["noise"])) for r in rows)
+    dup = [k for k, n in seen.items() if n > 1]
+    if dup:
+        raise SystemExit(f"{len(dup)} khóa có nhiều dòng, vd. {dup[:3]}. Bỏ dòng cũ bằng scripts/clear_results.py "
+                         "và không gộp file last với best.")
+    picked, warnings = pick_epochs(rows)
     for w in warnings:
         print("CẢNH BÁO:", w)
     table = [r for r in summarize(picked, {}) if r["selection"] == "last"]
