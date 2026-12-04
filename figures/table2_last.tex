@@ -1,0 +1,23 @@
+% Sinh tự động bởi scripts/make_table2.py -- cần \usepackage{booktabs}
+\begin{table}[t]
+\centering
+\caption{AUROC (\%) tái hiện trên 3 dataset, mean $\pm$ std trên 3 seed (checkpoint: last). In đậm: cao nhất; gạch chân: cao thứ hai.}
+\begin{tabular}{llccccc}
+\toprule
+Method & Venue & SWaT & WADI & PSM & MSL & SMD \\
+\midrule
+DeepSVDD & ICML'18 & -- & -- & 67.5$\pm$5.6 & 46.9$\pm$2.7 & 74.5$\pm$2.1 \\
+ALOCC & TNNLS'20 & -- & -- & 49.2$\pm$7.3 & 50.8$\pm$4.4 & 51.0$\pm$4.0 \\
+USAD & KDD'20 & -- & -- & 63.0$\pm$0.1 & 59.7$\pm$0.1 & 72.0$\pm$0.2 \\
+GANF & ICLR'22 & -- & -- & 68.9$\pm$3.2 & 59.7$\pm$1.1 & 66.1$\pm$1.6 \\
+Anomaly Transformer & ICLR'22 & -- & -- & \textbf{72.0$\pm$0.6} & 55.3$\pm$1.3 & \underline{76.7$\pm$1.3} \\
+DCdetector & KDD'23 & -- & -- & 55.8$\pm$1.9 & 54.2$\pm$3.1 & 49.6$\pm$0.9 \\
+MTGFlow & AAAI'23 & -- & -- & \underline{71.1$\pm$2.5} & \textbf{68.2$\pm$3.2} & 66.0$\pm$0.8 \\
+TFMAE & ICDE'24 & -- & -- & 54.3$\pm$4.3 & 50.3$\pm$4.9 & 64.8$\pm$0.7 \\
+MtsCID & WWW'25 & -- & -- & 70.5$\pm$1.4 & 56.9$\pm$1.1 & 73.4$\pm$1.0 \\
+\midrule
+DAMR (Ours) & -- & -- & -- & 64.9$\pm$3.8 & \underline{67.6$\pm$0.9} & \textbf{77.9$\pm$2.1} \\
+\bottomrule
+\end{tabular}
+\label{tab:table2_last}
+\end{table}
