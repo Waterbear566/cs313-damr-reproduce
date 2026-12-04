@@ -8,6 +8,7 @@ set -euo pipefail
 DATASET=${1:?Cần tên dataset: PSM | MSL | SMD}
 GPU=${2:-0}
 EPOCHS=${3:-}
+DEVICE=${DEVICE:-cuda:$GPU}   # DEVICE=cpu để chạy không GPU (rất chậm, chỉ để thử)
 SEEDS=${SEEDS:-"16 17 18"}
 VARIANTS=${VARIANTS:-"wo_MSASB wo_MSASB_G wo_MSASB_L fixed_tau_0.25 wo_temp_multihead"}
 # tau cố định cho hai biến thể Bảng 4: bài báo dùng tau = 0.25 (mục 4.3; docs/code_vs_paper.md mục 12).
@@ -43,7 +44,7 @@ for V in $VARIANTS; do
     echo "=== E4 $DATASET $V seed $SEED (lr=$LR, $FLAGS) ==="
     # shellcheck disable=SC2086
     python3 main.py --dataset="$DATASET" --data_path="./data/$DATA_DIR" --seed="$SEED" \
-      --device="cuda:$GPU" --lr="$LR" ${EPOCHS:+--epochs=$EPOCHS} $FLAGS \
+      --device="$DEVICE" --lr="$LR" ${EPOCHS:+--epochs=$EPOCHS} $FLAGS \
       --log_extra=True --save_dir="$ROOT/checkpoints/E4" --variant="$V" \
       --results_csv="$ROOT/results/E4_DAMR_ablation.csv" \
       2>&1 | tee "$ROOT/logs/E4_${DATASET}_${V}_seed${SEED}.log"

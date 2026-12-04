@@ -115,17 +115,24 @@ def load_mtgflow(path, n_sensor, device):
 LOADERS = {"AnomalyTransformer": load_anomaly_transformer, "MtsCID": load_mtscid, "MTGFlow": load_mtgflow}
 
 
-def e3_last_auroc(model, dataset, seed, epoch):
-    """AUROC đã ghi ở E3 cho đúng epoch này (để đối chiếu với sigma = 0)."""
+def e3_last_auroc(model, variant, dataset, seed, epoch):
+    """AUROC đã ghi ở E3 cho đúng biến thể và epoch này (để đối chiếu với sigma = 0).
+
+    Lọc theo variant để không so nhầm với biến thể khác cùng epoch (vd. MTGFlow `mtgflow_repo_cnn_no_pretrain`).
+    Nếu có nhiều dòng khớp (chạy lại) mà AUROC khác nhau thì không đối chiếu, chỉ cảnh báo.
+    """
     path = os.path.join(ROOT, "results", f"E3_{model}.csv")
     if not os.path.exists(path):
         return None
     with open(path, newline="", encoding="utf-8-sig") as f:
-        for r in csv.DictReader(f):
-            if (r["dataset"] == dataset and r["seed"] == str(seed) and r["epoch"] == str(epoch)
-                    and r.get("variant") not in ("mtgflow_repo_cnn_no_pretrain",)):
-                return float(r["auroc"])
-    return None
+        hits = {float(r["auroc"]) for r in csv.DictReader(f)
+                if r["dataset"] == dataset and r["seed"] == str(seed) and r["epoch"] == str(epoch)
+                and r.get("variant", variant) == variant}
+    if len(hits) > 1:
+        print(f"  CẢNH BÁO: E3_{model}.csv có {len(hits)} AUROC khác nhau cho {variant}/{dataset}/seed {seed}/"
+              f"epoch {epoch}, bỏ qua đối chiếu sigma = 0")
+        return None
+    return hits.pop() if hits else None
 
 
 def main():
@@ -167,7 +174,7 @@ def main():
                           f"F1={m['f1']:.4f} flagged={m['flagged_rate']:.4f}", flush=True)
             finally:
                 noise.reset()
-            ref = e3_last_auroc(name, opt.dataset, seed, epoch)
+            ref = e3_last_auroc(name, variant, opt.dataset, seed, epoch)
             if ref is not None and rows and rows[0]["noise"] == 0:
                 print(f"  AUROC ở E3 (epoch {epoch}): {ref:.4f}, sigma=0 chấm lại lệch {rows[0]['auroc'] - ref:+.4f}")
             with open(os.path.join(out_dir, "e5_meta.json"), "w", encoding="utf-8") as f:

@@ -1,6 +1,6 @@
 # Tiến độ và công việc – phần code (Nhóm 5)
 
-Cập nhật: 03/12/2026. File này dành cho những người làm code trong repo. Ai xong việc hoặc đổi trạng thái thì sửa file này trong PR của mình.
+Cập nhật: 04/12/2026. File này dành cho những người làm code trong repo. Ai xong việc hoặc đổi trạng thái thì sửa file này trong PR của mình.
 
 Ký hiệu: ✅ xong · 🟡 đang làm · ⬜ chưa bắt đầu · ⏸ đang chờ việc khác
 
@@ -8,11 +8,11 @@ Ký hiệu: ✅ xong · 🟡 đang làm · ⬜ chưa bắt đầu · ⏸ đang c
 
 ## Tóm tắt
 
-- **Đã xong:** dựng repo, README, quy ước kết quả, code ghi log cho E2, script chạy E2, notebook Kaggle, script kiểm tra dữ liệu, danh sách 11 điểm khác biệt giữa code và bài báo, E1 (thống kê dataset), E2 (DAMR gốc, seed 16–25), E3a (45 lượt baseline nhóm A, đã tính F1/flagged rate P99), E4 (ablation, seed 16–18).
+- **Đã xong:** dựng repo, README, quy ước kết quả, code ghi log cho E2, script chạy E2, notebook Kaggle, script kiểm tra dữ liệu, danh sách 11 điểm khác biệt giữa code và bài báo, E1 (thống kê dataset), E2 (DAMR gốc, seed 16–25), E3a (45 lượt baseline nhóm A, đã tính F1/flagged rate P99), E4 (ablation, seed 16–18), E5 (nhiễu Gaussian trên PSM).
 - **E3b:** xong 36 lượt (4 baseline nhóm B × PSM/MSL/SMD × seed 16–18), đã gộp với E3a vào `results/summary_E3.csv`.
-- **E5:** đã có code (`scripts/run_e5.py`, `scripts/run_e5_baselines.py`, notebook `notebooks/e5_kaggle_run.ipynb`), chờ chạy trên Kaggle.
+- **E5:** đã chạy trên Kaggle (03/12/2026), kết quả và nhận xét ở [`E5_ket_qua.md`](E5_ket_qua.md).
 - **Chưa có:** E6; script vẽ hình/bảng.
-- **Việc gấp nhất:** chạy notebook E5 trên Kaggle; E6; đưa `e4_outputs.zip` lên Drive chung `checkpoints/E4/`.
+- **Việc gấp nhất:** E6; đưa `e4_outputs.zip` và `e5_outputs.zip` lên Drive chung (`checkpoints/E4/`, `checkpoints/E5/`).
 
 ---
 
@@ -25,7 +25,7 @@ Ký hiệu: ✅ xong · 🟡 đang làm · ⬜ chưa bắt đầu · ⏸ đang c
 | E3a | DeepSVDD, ALOCC, USAD, GANF, MTGFlow | Hoàng Khang | 45 | ✅ | Epoch cuối; F1/flagged rate P99. DeepSVDD chính: `upstream_eval_bn`. Xem `docs/E3a_NHK_README.md`. Checkpoint: Drive chung `checkpoints/E3/E3a_checkpoints_45_runs.zip` |
 | E3b | Anomaly Transformer, DCdetector, TFMAE, MtsCID | Minh Hoàng | 36 | ✅ | `results/E3_{AnomalyTransformer,DCdetector,TFMAE,MtsCID}.csv`, bảng gộp E3a + E3b `results/summary_E3.csv`. Epoch cuối; F1/flagged rate P99. Cách chạy và kiểm tra: [`E3b_huong_dan_ket_qua.md`](E3b_huong_dan_ket_qua.md). Checkpoint/scores: Drive chung `checkpoints/E3/E3b_checkpoints_36_runs.zip` (kèm `manifest_E3b.csv`, SHA256 từng checkpoint; bản sao manifest ở `results/manifest_E3b.csv`). Code chạy: commit `2e9ac41` (runner trùng bản trên main) |
 | E4 | Ablation (5 biến thể) | Mạnh Hùng, Huy Khang | 45 | ✅ | `results/E4_DAMR_ablation.csv`, `E4_summary.csv` (seed 16–18); nhận xét ở [`E4_ket_qua.md`](E4_ket_qua.md). Checkpoint: `e4_outputs.zip` (cần đưa lên Drive chung `checkpoints/E4/`) |
-| E5 | Nhiễu Gaussian trên PSM (Hình 5): DAMR full / single-scale / w/o MSASB, MtsCID, MTGFlow, Anomaly Transformer; σ ∈ {0, 0.5, 1, 1.5, 2} | Huy Khang | 3 (DAMR single-scale) | 🟡 | Code xong, chờ chạy `notebooks/e5_kaggle_run.ipynb`. Input Kaggle: một file `e5_inputs_PSM.zip` (~317 MB, checkpoint PSM seed 16–18 của E2 full, E4 wo_MSASB, E3 AT/MtsCID/MTGFlow; cần đưa lên Drive chung `checkpoints/E5/`). Code MTGFlow (MIT, commit `f8cb9ea`) ở `baselines/MTGFlow/source/` vì lượt PSM trong zip E3a không kèm code. Chấm thử seed 16 trên CPU: σ = 0 khớp E3 (AT, MtsCID, MTGFlow lệch 0.0000). Kết quả: `results/E5_noise.csv`, `E5_summary.csv`; số bài báo đọc từ hình ở `configs/paper_fig5.csv` |
+| E5 | Nhiễu Gaussian trên PSM (Hình 5): DAMR full / single-scale / w/o MSASB, MtsCID, MTGFlow, Anomaly Transformer; σ ∈ {0, 0.5, 1, 1.5, 2} | Huy Khang | 3 (DAMR single-scale) | ✅ | Kết quả: `results/E5_noise.csv`, `E5_summary.csv` (epoch cuối), `E5_noise_best.csv`, `E5_summary_best.csv` (DAMR `best_test`), hình `figures/E5_PSM_noise.png`; nhận xét ở [`E5_ket_qua.md`](E5_ket_qua.md). DAMR single-scale cũng ghi vào `E4_DAMR_ablation.csv`/`E4_summary.csv`. Output Kaggle: `e5_outputs.zip` (~123 MB, cần đưa lên Drive chung `checkpoints/E5/`). Input Kaggle: một file `e5_inputs_PSM.zip` (~317 MB, checkpoint PSM seed 16–18 của E2 full, E4 wo_MSASB, E3 AT/MtsCID/MTGFlow; cần đưa lên Drive chung `checkpoints/E5/`). Code MTGFlow (MIT, commit `f8cb9ea`) ở `baselines/MTGFlow/source/` vì lượt PSM trong zip E3a không kèm code. σ = 0 khớp E3 (AT, MtsCID, MTGFlow lệch 0.0000 ở cả 9 lượt); số bài báo đọc từ hình ở `configs/paper_fig5.csv` |
 | E6 | t-SNE trên MSL, độ tương đồng giữa các head | Huy Khang | 0 | 🟡 | Có thể bắt đầu khi checkpoint E2 (seed 16–25) lên Drive `checkpoints/E2/` |
 
 Tổng cộng khoảng 135 lần train. Cần ước lượng thời gian sau khi chạy notebook Kaggle để chia GPU.
@@ -62,7 +62,8 @@ Tổng cộng khoảng 135 lần train. Cần ước lượng thời gian sau kh
 ### Võ Huy Khang – chạy cùng E2/E4, E5, E6, đối chiếu số liệu
 - [ ] Chạy cùng E2 và E4 để chia tải GPU
 - [x] Viết script E5: thêm nhiễu Gaussian vào test PSM, chấm bằng checkpoint có sẵn (DAMR + 3 baseline của Hình 5)
-- [ ] Chạy notebook E5 trên Kaggle, đưa `e5_outputs.zip` lên Drive chung `checkpoints/E5/`
+- [x] Chạy notebook E5 trên Kaggle
+- [ ] Đưa `e5_outputs.zip` lên Drive chung `checkpoints/E5/`
 - [ ] Viết script E6: t-SNE trên MSL, độ tương đồng giữa các head trên PSM
 - [ ] Đối chiếu số của nhóm với số bài báo; chỗ lệch quá độ lệch chuẩn thì ghi nguyên nhân vào `docs/`
 

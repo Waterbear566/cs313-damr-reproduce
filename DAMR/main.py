@@ -124,4 +124,7 @@ if __name__ == "__main__":
     parser.add_argument('--results_csv', type=str, default='', help='Đường dẫn CSV chung; rỗng = không ghi')
 
     args = parser.parse_known_args()[0]
+    # [Nhóm 5] E5: MSASB chia trục thời gian thành msasb_heads phần bằng nhau (x.view(B, N, H, D)).
+    if args.msasb_heads < 1 or args.win_size % args.msasb_heads:
+        parser.error(f"--msasb_heads={args.msasb_heads} phải là ước dương của --win_size={args.win_size}")
     main(args)

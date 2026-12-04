@@ -93,7 +93,11 @@ def run_one(run_dir, opt, device):
     model.eval()
     A = ck["A"].to(device)
 
-    # Ngân hàng kNN: không xáo trộn để kết quả không phụ thuộc thứ tự batch; lấy mẫu 10% một lần.
+    # Ngân hàng kNN: không xáo trộn để kết quả chấm lại tái lập được; lấy mẫu 10% một lần.
+    # Lưu ý: MSASB lấy median năng lượng phổ theo các mẫu trong batch (model.py, create_adaptive_high_freq_mask),
+    # nên đặc trưng của một cửa sổ phụ thuộc các cửa sổ cùng batch. Lúc train, ngân hàng lấy từ train_loader
+    # (shuffle=True, drop_last=True), nên sigma = 0 ở đây lệch điểm lưu lúc train vì CẢ lấy mẫu 10% LẪN thành phần
+    # batch khác nhau. So sánh giữa các sigma không bị ảnh hưởng vì mọi sigma dùng chung ngân hàng và cùng cách chia batch.
     mk = lambda ds: torch.utils.data.DataLoader(ds, batch_size=a["batch_size"], shuffle=False)
     bank, _ = extract(model, mk(train_loader.dataset), A, device)
     keep = max(1, int(len(bank) * 0.1))
