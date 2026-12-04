@@ -1,0 +1,7 @@
+dataset,head_pair,similarity,source
+SWaT,Head_1-Head_2,0.67,Bảng 5
+SWaT,Head_1-Head_3,0.51,Bảng 5
+SWaT,Head_2-Head_3,0.35,Bảng 5
+PSM,Head_1-Head_2,0.44,Bảng 5
+PSM,Head_1-Head_3,0.45,Bảng 5
+PSM,Head_2-Head_3,0.67,Bảng 5

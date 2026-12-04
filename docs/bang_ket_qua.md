@@ -1,0 +1,106 @@
+# Các bảng kết quả theo kiểu bài báo
+
+Cập nhật: 04/12/2026. Tài liệu này mô tả các bảng trong `figures/`: mỗi bảng lấy dữ liệu từ đâu, sinh bằng lệnh gì, đọc thế nào và cần lưu ý gì khi đưa vào báo cáo hay slide. Số liệu chi tiết từng thí nghiệm xem `docs/tong_hop_E1_E6.md`.
+
+## Sinh lại bảng
+
+Chạy từ gốc repo. Không cần GPU, không cần checkpoint, chỉ đọc file CSV đã commit:
+
+```bash
+python scripts/make_table2.py   # Bảng 2
+python scripts/make_tables.py   # Bảng 1, 3, 4, 5 và bảng silhouette t-SNE
+```
+
+Chạy lại sau mỗi lần sửa `results/` hoặc `configs/`. **Không sửa tay** các file trong `figures/table*`, vì lần chạy sau sẽ ghi đè.
+
+## Danh sách bảng
+
+| Bảng bài báo | Nội dung | File trong `figures/` | Dữ liệu của nhóm | Số bài báo |
+|---|---|---|---|---|
+| Bảng 1 | Thống kê dataset | `table1.{md,tex}` | `results/E1_dataset_stats.csv` | `configs/paper_table1.csv` |
+| Bảng 2 | So sánh DAMR với 9 baseline | `table2_<sel>.{md,tex}` | `results/E2_summary.csv`, `results/summary_E3.csv` | `configs/paper_results.csv` |
+| Bảng 3 | Ablation MSASB | `table3_<sel>.{md,tex}` | `results/E2_summary.csv`, `results/E4_summary.csv` | `configs/paper_results.csv` |
+| Bảng 4 | Ablation adaptive temperature, multi-head | `table4_<sel>.{md,tex}` | như Bảng 3 | `configs/paper_results.csv` |
+| Bảng 5 | Độ tương đồng giữa các head trên PSM | `table5_<sel>.{md,tex}` | `results/E6/<sel>/head_similarity_psm/final_head_ablation.csv` | `configs/paper_table5.csv` |
+| Hình 3 (bổ sung) | Silhouette t-SNE trên MSL | `table_tsne_<sel>.{md,tex}` | `results/E6/<sel>/tsne_msl/tsne_summary.csv` | không có, Hình 3 chỉ có hình |
+| Hình 5 | Nhiễu Gaussian trên PSM | `E5_PSM_noise.png` | `results/E5_summary.csv` | `configs/paper_fig5.csv` |
+
+`<sel>` là cách chọn checkpoint:
+
+- `last`: epoch cuối. Đây là **bảng chính** dùng trong báo cáo.
+- `best_test`: epoch có AUROC test cao nhất, đúng cách code gốc chọn. Cách này nhìn vào tập test nên chỉ dùng làm **bảng phụ**, để giải thích vì sao số bài báo cao hơn.
+
+## Quy ước trình bày
+
+- AUROC theo %, dạng mean ± std. Std là độ lệch chuẩn mẫu (ddof = 1) giữa các seed.
+- Bảng 2, 3, 4 dùng seed 16, 17, 18. Bảng 5 dùng 10 seed (16–25). Bảng t-SNE dùng seed 16–18.
+- Mỗi cột: **in đậm** là số cao nhất, <u>gạch chân</u> là số cao thứ hai. Thứ hạng xét theo mean đã làm tròn 1 chữ số, nên hai dòng bằng nhau sau khi làm tròn đều được in đậm (ví dụ cột SMD ở Bảng 3).
+- Cột SWaT và WADI để "–" vì nhóm không được cấp dữ liệu. Có thể bỏ hai cột này nếu bảng quá rộng.
+- File `.md` của Bảng 2, 3, 4 có thêm một bản ghi số bài báo trong ngoặc. Bảng 3, 4 có thêm bảng Δ so với DAMR đầy đủ (Δ của bài báo trong ngoặc). Bảng 1 có thêm bảng đối chiếu với bài báo.
+- File `.tex` dùng gói `booktabs`. Caption bằng tiếng Việt nên file báo cáo cần hỗ trợ UTF-8 / tiếng Việt (ví dụ `\usepackage[vietnamese]{babel}`). Nhóm chưa biên dịch thử các file `.tex`.
+
+## Từng bảng
+
+### Bảng 1 – Thống kê dataset
+
+Số chiều, số điểm train và số điểm test của PSM, MSL, SMD **khớp hoàn toàn** với bài báo. Tỉ lệ bất thường khớp sau khi làm tròn (PSM 27,76 so với 27,8; SMD 4,16 so với 4,2), trừ MSL: nhóm tính được 10,53%, bài báo ghi 10,4%. Nhóm đếm số điểm có nhãn 1 trong `MSL_test_label.npy` (7.766 / 73.729). Bài báo không nói cách đếm của họ.
+
+### Bảng 2 – So sánh với baseline
+
+Mỗi baseline lấy đúng biến thể dùng cho bảng chính, khai báo trong biến `VARIANT` của `scripts/make_table2.py`. Riêng DeepSVDD dùng biến thể `upstream_eval_bn`, không lấy `mtgflow_repo_cnn_no_pretrain` (xem `docs/E3a_NHK_README.md`).
+
+| | PSM | MSL | SMD |
+|---|---|---|---|
+| DAMR, `last` | 64,9 (hạng 6) | 67,6 (hạng 2) | **77,9** (hạng 1) |
+| DAMR, `best_test` | **74,6** (hạng 1) | **70,9** (hạng 1) | **79,4** (hạng 1) |
+| Cao nhất ở `last` | Anomaly Transformer 72,0 | MTGFlow 68,2 | DAMR 77,9 |
+| DAMR trong bài báo | 78,6 | 72,5 | 79,3 |
+
+Kết luận "DAMR đứng đầu" của bài báo chỉ tái hiện được khi chọn epoch theo tập test. Với các baseline E3a, `best_test` trùng `last` vì runner chỉ ghi epoch cuối.
+
+### Bảng 3 – Ablation MSASB
+
+Ở `last`, bỏ MSASB, MSASB(G) hay MSASB(L) làm AUROC lệch bản đầy đủ từ −0,6 đến +0,9 điểm, nhỏ hơn std giữa các seed. Trên MSL, bản bỏ MSASB còn cao nhất (68,5). Trên SMD, mọi biến thể trùng nhau (77,9) vì learning rate SMD là `1e-6`, mô hình gần như không rời điểm khởi tạo. Vì vậy **không tái hiện được** tác dụng của MSASB.
+
+### Bảng 4 – Ablation temperature và multi-head
+
+| Δ so với DAMR đầy đủ | PSM | MSL | SMD |
+|---|---|---|---|
+| τ = 0,25 cố định, `last` | −1,0 (−1,3) | −1,4 (−4,6) | −0,2 (−0,2) |
+| Bỏ cả temperature và multi-head, `last` | −3,3 (−1,0) | −1,7 (−4,9) | +0,1 (−0,2) |
+
+Ở `last`, AUROC giảm cùng chiều với bài báo trên PSM và MSL. Nhưng ở `best_test` trên PSM, hai biến thể (76,0 và 75,9) lại **cao hơn** bản đầy đủ (74,6). Chênh lệch nằm trong khoảng std (3–5 điểm) nên chỉ nên trình bày là xu hướng. Ngoài ra, tham số của adaptive temperature không nằm trong optimizer (`docs/code_vs_paper.md` mục 6), nên phép so sánh thực chất là "τ ngẫu nhiên theo mẫu" với "τ hằng số".
+
+### Bảng 5 – Độ tương đồng giữa các head (PSM)
+
+| Cặp head | Nhóm, `last` | Nhóm, `best_test` | Bài báo |
+|---|---|---|---|
+| Head 1 – Head 2 | 0,003 ± 0,112 | −0,018 ± 0,160 | 0,44 |
+| Head 1 – Head 3 | 0,010 ± 0,152 | 0,086 ± 0,062 | 0,45 |
+| Head 2 – Head 3 | 0,037 ± 0,085 | 0,012 ± 0,164 | 0,67 |
+
+- **Cách nhóm tính** (`scripts/e6_head_similarity_psm.py`): với mỗi cửa sổ test, lấy embedding của 3 head, chuẩn hóa L2, tính cosine từng cặp rồi lấy trung bình trên mọi cửa sổ. Sau đó lấy mean ± std trên 10 seed.
+- **Bài báo** (mục 4.5) chỉ ghi "head-wise similarity matrix", không nói tính theo từng cửa sổ hay trên embedding trung bình, cũng không ghi số seed và std. Vì vậy hai cột **có thể không cùng định nghĩa**. Không nên kết luận "lệch 0,4 điểm" mà chưa ghi rõ điều này.
+- Hai bên cùng kết luận các head **không trùng nhau** (độ tương đồng nhỏ hơn 1). Số của nhóm gần 0 và đổi dấu tùy seed, tức các head còn khác nhau nhiều hơn bài báo mô tả. Bài báo có thêm số trên SWaT (0,67 / 0,51 / 0,35), nhóm không có dữ liệu SWaT.
+
+### Bảng silhouette t-SNE (bổ sung cho Hình 3)
+
+Hình 3 của bài báo chỉ có hình, không có số. Nhóm thêm silhouette (cosine) giữa nhãn Normal và Anomaly để so sánh định lượng. Trên embedding gốc, bản bỏ temperature và multi-head đạt 0,140 ± 0,043 (`last`), còn DAMR đầy đủ chỉ −0,001 ± 0,070. Tức là bản rút gọn tách lớp tốt hơn, **ngược với Hình 3**. Hình t-SNE từng seed nằm ở `results/E6/<sel>/tsne_msl/`.
+
+## Bảng bài báo chưa có trong repo
+
+| Bảng / Hình | Lý do |
+|---|---|
+| Hình 4, Hình 7 (độ nhạy theo số scale, số head, số lớp) | Không nằm trong phạm vi E1–E6 |
+| Bảng 6 (thời gian suy luận) | Nhóm chạy trên GPU T4, bài báo dùng A30. `runtime_s` của các runner không cùng định nghĩa nên không so sánh được |
+| Bảng 7 (toàn bộ tập train hay lấy mẫu 10% cho kNN) | Code gốc mặc định lấy mẫu 10%, nên mọi số của nhóm ứng với dòng "10% sampling" (PSM 78,5, MSL 72,7, SMD 79,5). Nhóm không chạy dòng "Full training set" |
+| Bảng 8 (ngưỡng tần số θ đã học) | Chưa trích θ từ checkpoint. Có thể đọc từ `checkpoints/E2/` nếu cần |
+| Bảng 9 (ablation MSASB, CNN, LSTM) | Không nằm trong phạm vi E4 |
+
+## Thêm hoặc sửa số bài báo
+
+- Bảng 2, 3, 4: sửa `configs/paper_results.csv` (cột `source` ghi "Bảng 2", "Bảng 3", "Bảng 4").
+- Bảng 1: sửa `configs/paper_table1.csv`.
+- Bảng 5: sửa `configs/paper_table5.csv`.
+
+Số Bảng 1 và Bảng 5 được chép từ bản PDF bài báo trong kỷ yếu KDD '26 (trang 5142 và 5144).

@@ -2,13 +2,13 @@
 \begin{table}[t]
 \centering
 \caption{Cosine giữa embedding các head trên PSM, mean $\pm$ std trên 10 seed (checkpoint: last).}
-\begin{tabular}{lccc}
+\begin{tabular}{lcccc}
 \toprule
-Cặp head & Toàn bộ & Normal & Anomaly \\
+Cặp head & Toàn bộ & Normal & Anomaly & Bài báo (PSM) \\
 \midrule
-Head 1 – Head 2 & 0.003$\pm$0.112 & 0.002$\pm$0.111 & 0.005$\pm$0.118 \\
-Head 1 – Head 3 & 0.010$\pm$0.152 & 0.011$\pm$0.158 & 0.008$\pm$0.143 \\
-Head 2 – Head 3 & 0.037$\pm$0.085 & 0.037$\pm$0.086 & 0.038$\pm$0.085 \\
+Head 1 – Head 2 & 0.003$\pm$0.112 & 0.002$\pm$0.111 & 0.005$\pm$0.118 & 0.44 \\
+Head 1 – Head 3 & 0.010$\pm$0.152 & 0.011$\pm$0.158 & 0.008$\pm$0.143 & 0.45 \\
+Head 2 – Head 3 & 0.037$\pm$0.085 & 0.037$\pm$0.086 & 0.038$\pm$0.085 & 0.67 \\
 \bottomrule
 \end{tabular}
 \label{tab:table5_last}
