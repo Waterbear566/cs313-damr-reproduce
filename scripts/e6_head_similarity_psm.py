@@ -12,10 +12,14 @@ import pandas as pd
 import torch
 import torch.nn.functional as F
 from e6_common import (
-    ROOT,
+    CHECKPOINT_TAGS,
+    DEFAULT_CHECKPOINT_FILE,
+    DEFAULT_OUTPUT_DIR,
     build_test_loader,
+    checkpoint_tag,
     configure_logger,
     extract_heads,
+    portable_path,
     resolve_checkpoint,
     seed_everything,
 )
@@ -34,11 +38,19 @@ def parse_args():
     )
     parser.add_argument("--seeds", type=int, nargs="+", default=list(range(16, 26)))
     parser.add_argument(
-        "--checkpoint-file", default="model.pt", choices=["model.pt", "model_last.pt"]
+        "--checkpoint-file",
+        default=DEFAULT_CHECKPOINT_FILE,
+        choices=list(CHECKPOINT_TAGS),
+        help="model_last.pt (epoch cuối) cho kết quả chính; model.pt (chọn theo test) cho bảng phụ",
     )
     parser.add_argument("--batch-size", type=int, default=512)
     parser.add_argument("--device", default="cuda:0")
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "results_E6")
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=DEFAULT_OUTPUT_DIR,
+        help="Kết quả ghi vào <output-dir>/<last|best_test>/ theo --checkpoint-file",
+    )
     parser.add_argument(
         "--resume",
         action="store_true",
@@ -61,6 +73,7 @@ def result(
     head_embeddings: np.ndarray,
     labels: np.ndarray,
     checkpoint: Path,
+    checkpoint_file: str,
     info: dict,
 ) -> list[dict]:
     """Compute per-window pairwise cosine similarity for the 3 heads within one seed."""
@@ -96,7 +109,8 @@ def result(
                 else 0.0,
                 "mean_cos_normal": mean_cos_normal,
                 "mean_cos_anomaly": mean_cos_anomaly,
-                "checkpoint": str(checkpoint),
+                "checkpoint_file": checkpoint_file,
+                "checkpoint": portable_path(checkpoint),
                 "checkpoint_epoch": info["epoch"],
                 "test_auroc_at_save": info["test_auroc_at_save"],
             }
@@ -113,17 +127,26 @@ def save_result(rows: list[dict], result_csv: Path) -> pd.DataFrame:
 
 
 def final_result(
-    result_csv: Path, final_csv: Path, logger, expected_n_seeds: int | None = None
+    result_csv: Path,
+    final_csv: Path,
+    logger,
+    seeds: list[int],
+    checkpoint_file: str,
 ) -> pd.DataFrame:
-    """Aggregate mean ± std across seeds for each head pair -> final_head_ablation.csv."""
+    """Aggregate mean ± std across seeds for each head pair -> final_head_ablation.csv.
+
+    Chỉ lấy các seed trong `seeds` và đúng `checkpoint_file`, để không trộn kết quả cũ.
+    """
+    expected_n_seeds = len(seeds)
     df = pd.read_csv(result_csv)
+    df = df[df["seed"].isin(seeds) & (df["checkpoint_file"] == checkpoint_file)]
     rows = []
     for pair in EXPECTED_PAIRS:
         pair_df = df.loc[df["head_pair"] == pair]
         values = pair_df["mean_cosine_similarity"].dropna().to_numpy(dtype=float)
         if len(values) == 0:
             raise RuntimeError(f"Không có kết quả cho {pair} trong {result_csv}")
-        if expected_n_seeds is not None and len(values) != expected_n_seeds:
+        if len(values) != expected_n_seeds:
             logger.warning(
                 "Pair %s có %d seed trong %s, khác số seed yêu cầu (%d).",
                 pair,
@@ -147,6 +170,8 @@ def final_result(
         rows.append(
             {
                 "head_pair": pair,
+                "checkpoint_file": checkpoint_file,
+                "seeds": " ".join(str(s) for s in sorted(pair_df["seed"].unique())),
                 "n_seeds": int(len(values)),
                 "mean_cosine_similarity": mean,
                 "std_across_seeds": std,
@@ -183,8 +208,9 @@ def main():
         if args.device.startswith("cpu") or torch.cuda.is_available()
         else "cpu"
     )
-    result_dir = args.output_dir / "head_similarity_psm"
-    log_dir = args.output_dir / "logs"
+    out_root = args.output_dir / checkpoint_tag(args.checkpoint_file)
+    result_dir = out_root / "head_similarity_psm"
+    log_dir = out_root / "logs"
     result_dir.mkdir(parents=True, exist_ok=True)
     logger = configure_logger(
         log_dir / "E6_module2_head_similarity_PSM.log", "e6_head_similarity_psm"
@@ -192,9 +218,10 @@ def main():
     result_csv = result_dir / "result_head_ablation.csv"
     final_csv = result_dir / "final_head_ablation.csv"
     logger.info(
-        "Starting E6 Module 2 | device=%s | seeds=%s | resume=%s",
+        "Starting E6 Module 2 | device=%s | seeds=%s | checkpoint=%s | resume=%s",
         device,
         args.seeds,
+        args.checkpoint_file,
         args.resume,
     )
     logger.info("Only E2 DAMR full checkpoints are accepted; no training/fine-tuning.")
@@ -203,9 +230,21 @@ def main():
     completed_seeds: set[int] = set()
     if args.resume and result_csv.is_file():
         existing_df = pd.read_csv(result_csv)
-        if not existing_df.empty and {"seed", "head_pair"}.issubset(
+        if not existing_df.empty and {"seed", "head_pair", "checkpoint_file"}.issubset(
             existing_df.columns
         ):
+            # Chỉ giữ dòng thuộc --seeds và cùng --checkpoint-file; dòng khác bị bỏ.
+            dropped = len(existing_df)
+            existing_df = existing_df[
+                existing_df["seed"].isin(args.seeds)
+                & (existing_df["checkpoint_file"] == args.checkpoint_file)
+            ]
+            dropped -= len(existing_df)
+            if dropped:
+                logger.warning(
+                    "Resume: bỏ %d dòng cũ không thuộc --seeds hoặc khác checkpoint.",
+                    dropped,
+                )
             for seed_val, grp in existing_df.groupby("seed"):
                 if set(grp["head_pair"].tolist()) >= set(EXPECTED_PAIRS):
                     completed_seeds.add(int(seed_val))
@@ -216,6 +255,11 @@ def main():
                 "Resuming from %s | completed seeds skipped: %s",
                 result_csv,
                 sorted(completed_seeds),
+            )
+        elif not existing_df.empty:
+            raise ValueError(
+                f"{result_csv} thiếu cột seed/head_pair/checkpoint_file (bản cũ?). "
+                "Xóa file hoặc chạy không có --resume."
             )
 
     for seed in args.seeds:
@@ -250,7 +294,7 @@ def main():
             raise ValueError(
                 f"Seed {seed}: model emitted {heads.shape[1]} projection heads."
             )
-        pair_rows = result(seed, heads, labels, checkpoint, info)
+        pair_rows = result(seed, heads, labels, checkpoint, args.checkpoint_file, info)
         rows.extend(pair_rows)
         save_result(rows, result_csv)
         logger.info(
@@ -265,7 +309,7 @@ def main():
         if device.type == "cuda":
             torch.cuda.empty_cache()
 
-    final_result(result_csv, final_csv, logger, expected_n_seeds=len(args.seeds))
+    final_result(result_csv, final_csv, logger, args.seeds, args.checkpoint_file)
     logger.info("Saved per-seed result: %s", result_csv)
     logger.info("Saved across-seed summary: %s", final_csv)
     logger.info("Module 2 completed.")

@@ -15,11 +15,15 @@ import numpy as np
 import pandas as pd
 import torch
 from e6_common import (
-    ROOT,
+    CHECKPOINT_TAGS,
+    DEFAULT_CHECKPOINT_FILE,
+    DEFAULT_OUTPUT_DIR,
     build_test_loader,
+    checkpoint_tag,
     configure_logger,
     extract_heads,
     make_stratified_indices,
+    portable_path,
     resolve_checkpoint,
     seed_everything,
 )
@@ -49,7 +53,10 @@ def parse_args():
     )
     parser.add_argument("--seeds", type=int, nargs="+", default=[16, 17, 18])
     parser.add_argument(
-        "--checkpoint-file", default="model.pt", choices=["model.pt", "model_last.pt"]
+        "--checkpoint-file",
+        default=DEFAULT_CHECKPOINT_FILE,
+        choices=list(CHECKPOINT_TAGS),
+        help="model_last.pt (epoch cuối) cho kết quả chính; model.pt (chọn theo test) cho bảng phụ",
     )
     parser.add_argument("--batch-size", type=int, default=512)
     parser.add_argument(
@@ -65,7 +72,12 @@ def parse_args():
         help="Seed cố định để lấy cùng test windows cho mọi seed/model",
     )
     parser.add_argument("--device", default="cuda:0")
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "results_E6")
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=DEFAULT_OUTPUT_DIR,
+        help="Kết quả ghi vào <output-dir>/<last|best_test>/ theo --checkpoint-file",
+    )
     return parser.parse_args()
 
 
@@ -146,11 +158,17 @@ def main():
         if args.device.startswith("cpu") or torch.cuda.is_available()
         else "cpu"
     )
-    output_dir = args.output_dir / "tsne_msl"
-    log_dir = args.output_dir / "logs"
+    out_root = args.output_dir / checkpoint_tag(args.checkpoint_file)
+    output_dir = out_root / "tsne_msl"
+    log_dir = out_root / "logs"
     output_dir.mkdir(parents=True, exist_ok=True)
     logger = configure_logger(log_dir / "E6_module1_tsne_MSL.log", "e6_tsne_msl")
-    logger.info("Starting E6 Module 1 | device=%s | seeds=%s", device, args.seeds)
+    logger.info(
+        "Starting E6 Module 1 | device=%s | seeds=%s | checkpoint=%s",
+        device,
+        args.seeds,
+        args.checkpoint_file,
+    )
     logger.info(
         "No training/fine-tuning will be performed; checkpoints are inference-only."
     )
@@ -279,7 +297,8 @@ def main():
                 {
                     "seed": seed,
                     "model": model_name,
-                    "checkpoint": str(ckpt_path),
+                    "checkpoint_file": args.checkpoint_file,
+                    "checkpoint": portable_path(ckpt_path),
                     "checkpoint_epoch": info["epoch"],
                     "test_auroc_at_save": info["test_auroc_at_save"],
                     "n_test_windows": int(len(full_labels)),
@@ -289,7 +308,7 @@ def main():
                     "perplexity": perplexity,
                     "silhouette_embedding": sil_emb,
                     "silhouette_tsne": sil_tsne,
-                    "plot": str(plot_path),
+                    "plot": portable_path(plot_path, output_dir),
                 }
             )
 
@@ -304,8 +323,9 @@ def main():
 
         record = {
             "seed": seed,
-            "e2_checkpoint": str(e2_ckpt),
-            "e4_checkpoint": str(e4_ckpt),
+            "checkpoint_file": args.checkpoint_file,
+            "e2_checkpoint": portable_path(e2_ckpt),
+            "e4_checkpoint": portable_path(e4_ckpt),
             "e2_checkpoint_epoch": full_info["epoch"],
             "e4_checkpoint_epoch": ab_info["epoch"],
             "n_test_windows": int(len(full_labels)),
@@ -313,7 +333,7 @@ def main():
             "normal_points": int((labels_sampled == 0).sum()),
             "anomaly_points": int((labels_sampled == 1).sum()),
             "perplexity": perplexity,
-            "plot": str(plot_path),
+            "plot": portable_path(plot_path, output_dir),
             "interpretation": "Hai panel fit t-SNE độc lập; không so sánh trực tiếp tọa độ/khoảng cách giữa hai panel.",
         }
         manifest.append(record)

@@ -14,11 +14,41 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 DAMR_DIR = ROOT / "DAMR"
-if str(DAMR_DIR) not in sys.path:
-    sys.path.insert(0, str(DAMR_DIR))
+# ROOT để import được gói DAMR.*; DAMR_DIR vì các module trong DAMR import lẫn nhau
+# theo tên trần (vd. `from utils import ...`). Giống scripts/run_e5.py.
+for _p in (DAMR_DIR, ROOT):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 from DAMR.data_loader import get_loader_segment
 from DAMR.model import DAMR
+
+# Kết quả chính dùng checkpoint epoch cuối; model.pt (epoch chọn theo AUROC test) chỉ để bảng phụ.
+DEFAULT_CHECKPOINT_FILE = "model_last.pt"
+CHECKPOINT_TAGS = {"model_last.pt": "last", "model.pt": "best_test"}
+DEFAULT_OUTPUT_DIR = ROOT / "results" / "E6"
+
+
+def checkpoint_tag(filename: str) -> str:
+    """Tên thư mục con theo loại checkpoint, để kết quả last và best_test không ghi đè nhau."""
+    return CHECKPOINT_TAGS[filename]
+
+
+def portable_path(path: Path, base: Path | None = None) -> str:
+    """Đường dẫn tương đối để ghi vào CSV/JSON (không lộ /kaggle/working/...).
+
+    Thứ tự: tương đối với `base` (thư mục output), với gốc repo, rồi cắt từ thành phần
+    `checkpoints/` trở đi (checkpoint thường nằm ngoài repo trên Kaggle), cuối cùng là tên file.
+    """
+    path = Path(path).absolute()
+    for anchor in (base, ROOT):
+        if anchor is not None and path.is_relative_to(Path(anchor).absolute()):
+            return path.relative_to(Path(anchor).absolute()).as_posix()
+    parts = path.parts
+    if "checkpoints" in parts:
+        idx = len(parts) - 1 - parts[::-1].index("checkpoints")
+        return Path(*parts[idx:]).as_posix()
+    return path.name
 
 
 def configure_logger(log_path: Path, name: str) -> logging.Logger:
@@ -58,7 +88,7 @@ def resolve_checkpoint(
     dataset: str,
     seed: int,
     variant: str = "full",
-    filename: str = "model.pt",
+    filename: str = DEFAULT_CHECKPOINT_FILE,
 ) -> Path:
     """Resolve the canonical E2/E4 checkpoint, allowing an artifact root prefix."""
     run_name = (
@@ -110,26 +140,25 @@ def build_test_loader(
             "Cần checkpoint E2/E4 được lưu với --log_extra=True."
         )
 
-    if cfg.get("dataset") is not None and str(cfg["dataset"]) != str(dataset):
-        raise ValueError(
-            f"Checkpoint {checkpoint_path} có dataset={cfg['dataset']!r}, không khớp yêu cầu {dataset!r}."
+    # Thiếu khóa cũng là lỗi: không được lặng lẽ chấp nhận checkpoint không rõ nguồn gốc.
+    expected = {"dataset": dataset}
+    if expected_variant is not None:
+        expected["variant"] = expected_variant
+    if expected_seed is not None:
+        expected["seed"] = expected_seed
+    for key, want in expected.items():
+        if cfg.get(key) is None:
+            raise KeyError(
+                f"Checkpoint {checkpoint_path} thiếu khóa {key!r} trong args, "
+                f"không kiểm tra được (cần {want!r})."
+            )
+        same = (
+            int(cfg[key]) == int(want) if key == "seed" else str(cfg[key]) == str(want)
         )
-    if (
-        expected_variant is not None
-        and cfg.get("variant") is not None
-        and str(cfg["variant"]) != str(expected_variant)
-    ):
-        raise ValueError(
-            f"Checkpoint {checkpoint_path} có variant={cfg['variant']!r}, không khớp yêu cầu {expected_variant!r}."
-        )
-    if (
-        expected_seed is not None
-        and cfg.get("seed") is not None
-        and int(cfg["seed"]) != int(expected_seed)
-    ):
-        raise ValueError(
-            f"Checkpoint {checkpoint_path} có seed={cfg['seed']!r}, không khớp yêu cầu {expected_seed!r}."
-        )
+        if not same:
+            raise ValueError(
+                f"Checkpoint {checkpoint_path} có {key}={cfg[key]!r}, không khớp yêu cầu {want!r}."
+            )
 
     win_size = int(cfg.get("win_size", 60))
     step = int(cfg.get("step", 10))
@@ -228,6 +257,11 @@ def make_stratified_indices(
     classes, counts = np.unique(labels, return_counts=True)
     if len(classes) == 1:
         return np.sort(rng.choice(len(labels), size=max_points, replace=False))
+    if max_points < len(classes):
+        raise ValueError(
+            f"--max-points={max_points} nhỏ hơn số lớp ({len(classes)}); "
+            "cần ít nhất một điểm mỗi lớp."
+        )
 
     # Allocate proportionally, then distribute rounding remainder deterministically.
     quotas = np.floor(counts / counts.sum() * max_points).astype(int)
