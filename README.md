@@ -72,12 +72,14 @@ pip install -r requirements.txt
 
 `requirements.txt` được lập từ các import trong `DAMR/` (repo tác giả không có file này). Nếu cài PyTorch bản CUDA, cài `torch` theo hướng dẫn trên pytorch.org trước rồi mới chạy lệnh trên. Các baseline có thể cần môi trường riêng; nếu có, ghi lại ở `baselines/<tên>/README.md`.
 
-| Thành phần | Phiên bản |
-|---|---|
-| Python | 3.8 (theo README tác giả) |
-| PyTorch | 2.1.0 (theo README tác giả) |
-| CUDA | `<điền khi cài>` |
-| GPU dùng để chạy | `<điền khi cài>` |
+| Thành phần | Tác giả (README, mục 4.1.2 bài báo) | Nhóm chạy (Kaggle) |
+|---|---|---|
+| Python | 3.8 | 3.13 |
+| PyTorch | 2.1.0 | 2.11.0 (`+cu130`) |
+| CUDA | 12.1 | 13.0 |
+| GPU | 8 × A30 | 1 × T4 |
+
+Danh sách gói đầy đủ lúc chạy: `results/environment_kaggle.txt` (E2–E4), `results/environment_kaggle_E5.txt` (E5).
 
 ---
 
@@ -110,7 +112,7 @@ Link tải dữ liệu, code baseline và môi trường: [`docs/tai_nguyen.md`]
 | E3a | Nhóm A: DeepSVDD, ALOCC, USAD, GANF, MTGFlow | Bảng 2 | 45 | Hoàng Khang |
 | E3b | Nhóm B: Anomaly Transformer, DCdetector, TFMAE, MtsCID | Bảng 2 | 36 | Minh Hoàng |
 | E4 | Ablation: w/o MSASB, w/o MSASB(G), w/o MSASB(L), τ = 0.25 cố định, bỏ cả temperature và multi-head | Bảng 3, 4 | 45 (5 × 3 × 3) | Mạnh Hùng |
-| E5 | Nhiễu Gaussian trên tập test PSM | Hình 5 | 0 (dùng checkpoint) | Huy Khang |
+| E5 | Nhiễu Gaussian σ ∈ {0, 0.5, 1, 1.5, 2} trên tập test PSM: DAMR (full, single-scale, w/o MSASB), MtsCID, MTGFlow, Anomaly Transformer | Hình 5 | 3 (DAMR single-scale), còn lại dùng checkpoint | Huy Khang |
 | E6 | t-SNE trên MSL; độ tương đồng giữa các head trên PSM | Hình 3, Bảng 5 | 0 (dùng checkpoint) | Huy Khang |
 
 ### Chạy thí nghiệm
@@ -203,7 +205,7 @@ Danh sách đầy đủ ở [`docs/code_vs_paper.md`](docs/code_vs_paper.md). C�
 - Code gốc đánh giá trên tập **test** sau mỗi epoch và lưu checkpoint có AUROC test cao nhất; bước đánh giá trên validation bị comment lại.
 - Khi chấm điểm kNN, code lấy ngẫu nhiên 10% đặc trưng của tập train làm ngân hàng so sánh, nên điểm có thêm một nguồn ngẫu nhiên.
 - Tham số của adaptive temperature **không được đưa vào optimizer**, nên τ do một MLP khởi tạo ngẫu nhiên sinh ra suốt quá trình train (đã kiểm tra). Điều này ảnh hưởng trực tiếp cách đọc kết quả E4.
-- Phép tăng cường `permutation` thay mọi sensor bằng sensor 0 đã hoán vị; MSASB biến đổi Fourier theo trục sensor chứ không theo trục thời gian. Cả hai cần đối chiếu với bài báo.
+- Phép tăng cường `permutation` thay mọi sensor bằng sensor 0 đã hoán vị; MSASB biến đổi Fourier theo trục sensor chứ không theo trục thời gian. Đã đối chiếu bài báo: phép `permutation` khác mô tả, còn FFT theo trục sensor thì khớp (mục 8, 9).
 - Nhóm sửa một dòng trong `augmentation.py` để chạy được với numpy ≥ 1.24 (kết quả không đổi), và thêm cờ ghi log. Chi tiết ở mục 10, 11.
 
 Tham khảo thêm repo DAMR-reproduce, vốn đã nêu một số khác biệt trước nhóm.

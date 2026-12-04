@@ -17,12 +17,13 @@ from torchmetrics.classification import MulticlassF1Score
 import torch.nn.functional as F
 
 class Multi_Scale_Spectral_Block(nn.Module):
-    def __init__(self, dim, badaptive_filter, global_filter=True):
+    def __init__(self, dim, badaptive_filter, global_filter=True, num_heads=6):
         super().__init__()
         # [Nhóm 5] E4: global_filter=False bỏ nhánh lọc toàn cục (complex_weights nhân mọi tần số).
         # Tham số vẫn được tạo như code gốc để thứ tự khởi tạo ngẫu nhiên không đổi.
         self.global_filter = global_filter
-        self.num_heads = 6
+        # [Nhóm 5] E5: num_heads = số "scale" phổ (code gốc cố định 6). 1 = bản single-scale của Hình 5.
+        self.num_heads = num_heads
         self.dim_head = dim // self.num_heads
 
         # Learnable complex-valued spectral filters
@@ -114,10 +115,11 @@ class Multi_Scale_Spectral_Block(nn.Module):
         return x_out
 
 class MSASB_layer(L.LightningModule):
-    def __init__(self, MSASB, adaptive_filter, dim, drop=0., drop_path=0., norm_layer=nn.LayerNorm, global_filter=True):
+    def __init__(self, MSASB, adaptive_filter, dim, drop=0., drop_path=0., norm_layer=nn.LayerNorm, global_filter=True,
+                 msasb_heads=6):
         super().__init__()
         self.norm1 = norm_layer(dim)
-        self.maasb = Multi_Scale_Spectral_Block(dim, adaptive_filter, global_filter)
+        self.maasb = Multi_Scale_Spectral_Block(dim, adaptive_filter, global_filter, num_heads=msasb_heads)
         self.drop_path = DropPath(drop_path) if drop_path > 0. else nn.Identity()
         self.norm2 = norm_layer(dim)
         self.MSASB = MSASB
@@ -129,13 +131,15 @@ class MSASB_layer(L.LightningModule):
 
 class DAMR(L.LightningModule):
     def __init__(self, seq_len, hidden_dim, dropout_rate, depth, n_sensor,
-                 out_channels, num_heads, MSASB, adaptive_filter, input_channels, conv_hidden, global_filter=True):
+                 out_channels, num_heads, MSASB, adaptive_filter, input_channels, conv_hidden, global_filter=True,
+                 msasb_heads=6):
         super().__init__()
 
         dpr = [x.item() for x in torch.linspace(0, dropout_rate, depth)]  # stochastic depth decay rule
 
         self.msasb_blocks = nn.ModuleList([
-            MSASB_layer(MSASB, adaptive_filter, dim=seq_len, drop=dropout_rate, drop_path=dpr[i], global_filter=global_filter)
+            MSASB_layer(MSASB, adaptive_filter, dim=seq_len, drop=dropout_rate, drop_path=dpr[i], global_filter=global_filter,
+                        msasb_heads=msasb_heads)  # [Nhóm 5] E5
             for i in range(depth)]
         )
 

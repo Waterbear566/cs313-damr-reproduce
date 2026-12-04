@@ -25,3 +25,6 @@ env/
 Thumbs.db
 .vscode/
 .idea/
+
+# Bản sao lưu do scripts/clear_results.py tạo
+results/*.bak

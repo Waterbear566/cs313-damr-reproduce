@@ -57,7 +57,8 @@ def main(args):
 
     model = DAMR(args.seq_len, args.hidden_dim, args.dropout_rate,
                   args.depth, n_sensor, args.out_channels, args.num_heads, args.MSASB, args.adaptive_filter, args.input_channels, args.conv_hidden,
-                  global_filter=args.global_filter)  # [Nhóm 5] E4
+                  global_filter=args.global_filter,  # [Nhóm 5] E4
+                  msasb_heads=args.msasb_heads)      # [Nhóm 5] E5 (single-scale)
     adaptive_temp = AdaptiveTemperature(args.emb_dim, args.num_heads)
     model = model.to(device)
     adaptive_temp = adaptive_temp.to(device)
@@ -111,6 +112,9 @@ if __name__ == "__main__":
                         help='False: bỏ nhánh lọc toàn cục của MSASB (complex_weights nhân mọi tần số)')
     parser.add_argument('--fixed_temp', type=float, default=0.0,
                         help='> 0: dùng nhiệt độ cố định tau thay cho AdaptiveTemperature (vd. 0.25); 0 = như code gốc')
+    # [Nhóm 5] Cờ cho E5 (Hình 5, bản "single-scale"). Mặc định 6 = code gốc. win_size phải chia hết.
+    parser.add_argument('--msasb_heads', type=int, default=6,
+                        help='Số head (scale) phổ trong MSASB; 1 = DAMR single-scale')
 
     # [Nhóm 5] Cờ ghi log, không ảnh hưởng mô hình. Mặc định = hành vi code gốc.
     parser.add_argument('--log_extra', type=str2bool, default=False,
@@ -120,4 +124,7 @@ if __name__ == "__main__":
     parser.add_argument('--results_csv', type=str, default='', help='Đường dẫn CSV chung; rỗng = không ghi')
 
     args = parser.parse_known_args()[0]
+    # [Nhóm 5] E5: MSASB chia trục thời gian thành msasb_heads phần bằng nhau (x.view(B, N, H, D)).
+    if args.msasb_heads < 1 or args.win_size % args.msasb_heads:
+        parser.error(f"--msasb_heads={args.msasb_heads} phải là ước dương của --win_size={args.win_size}")
     main(args)
