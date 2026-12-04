@@ -23,6 +23,18 @@ Cập nhật: 04/12/2026. Tài liệu này tóm tắt những gì repo đã làm
 - Mọi số AUROC trong tài liệu này tính theo %. Số bài báo ghi trong ngoặc hoặc ở cột riêng (lấy từ `configs/paper_results.csv` và `configs/paper_fig5.csv`).
 - Checkpoint và output Kaggle ở Drive chung: `checkpoints/E2/e2_outputs_seeds16-25.zip`, `checkpoints/E3/` (E3a, E3b kèm manifest), `checkpoints/E4/e4_outputs.zip`, `checkpoints/E5/` (`e5_outputs.zip`, `e5_inputs_PSM.zip`), `checkpoints/E6/e6_outputs.zip`.
 
+**Bảng trình bày theo kiểu bài báo** (mean ± std, in đậm cao nhất, gạch chân cao thứ hai; Markdown và LaTeX trong `figures/`):
+
+| Lệnh | Bảng bài báo | File |
+|---|---|---|
+| `python scripts/make_tables.py` | Bảng 1 | `table1.{md,tex}` |
+| | Bảng 3, 4 (kèm số bài báo và Δ so với bản full) | `table3_<sel>`, `table4_<sel>` |
+| | Bảng 5 | `table5_<sel>` |
+| | Hình 3 (silhouette t-SNE, bổ sung) | `table_tsne_<sel>` |
+| `python scripts/make_table2.py` | Bảng 2 | `table2_<sel>` |
+
+`<sel>` là `last` (chính) hoặc `best_test` (phụ).
+
 ## E1 – Thống kê dataset (Bảng 1)
 
 File: `results/E1_dataset_stats.csv`, `results/E1_missing_values_by_feature.csv`.

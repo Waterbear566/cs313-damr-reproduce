@@ -1,0 +1,14 @@
+% Sinh tự động bởi scripts/make_tables.py – cần \usepackage{booktabs}
+\begin{table}[t]
+\centering
+\caption{Silhouette giữa Normal và Anomaly trên MSL, mean $\pm$ std trên 3 seed (checkpoint: last).}
+\begin{tabular}{lcc}
+\toprule
+Mô hình & Silhouette (embedding) & Silhouette (t-SNE 2D) \\
+\midrule
+DAMR & \underline{-0.001$\pm$0.070} & \textbf{-0.025$\pm$0.052} \\
+w/o $\alpha(\tau)$ \& MPs & \textbf{0.140$\pm$0.043} & \underline{-0.056$\pm$0.011} \\
+\bottomrule
+\end{tabular}
+\label{tab:tsne_last}
+\end{table}

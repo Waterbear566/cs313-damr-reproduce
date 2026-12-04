@@ -1,0 +1,17 @@
+% Sinh tự động bởi scripts/make_tables.py – cần \usepackage{booktabs}
+\begin{table}[t]
+\centering
+\caption{Ablation MSASB: AUROC (\%), mean $\pm$ std trên 3 seed (checkpoint: best\_test).}
+\begin{tabular}{lccccc}
+\toprule
+Variant & SWaT & WADI & PSM & MSL & SMD \\
+\midrule
+DAMR & -- & -- & \underline{74.6$\pm$5.3} & \underline{70.9$\pm$2.1} & \textbf{79.4$\pm$1.2} \\
+\midrule
+w/o MSASB & -- & -- & \textbf{74.8$\pm$5.3} & \textbf{71.0$\pm$1.9} & \textbf{79.4$\pm$1.2} \\
+w/o MSASB(G) & -- & -- & \underline{74.6$\pm$5.3} & 70.6$\pm$2.3 & \textbf{79.4$\pm$1.2} \\
+w/o MSASB(L) & -- & -- & \underline{74.6$\pm$5.3} & 70.2$\pm$2.5 & \textbf{79.4$\pm$1.2} \\
+\bottomrule
+\end{tabular}
+\label{tab:table3_best_test}
+\end{table}

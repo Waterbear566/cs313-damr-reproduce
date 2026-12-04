@@ -1,0 +1,260 @@
+"""Dựng các bảng còn lại của bài báo (ngoài Bảng 2, xem make_table2.py) từ kết quả của nhóm.
+
+    Bảng 1  thống kê dataset              <- results/E1_dataset_stats.csv
+    Bảng 3  ablation MSASB                <- results/E2_summary.csv + results/E4_summary.csv
+    Bảng 4  ablation temperature / head   <- results/E2_summary.csv + results/E4_summary.csv
+    Bảng 5  cosine giữa các head (PSM)    <- results/E6/<selection>/head_similarity_psm/
+    Hình 3  silhouette t-SNE (MSL, phụ)   <- results/E6/<selection>/tsne_msl/tsne_summary.csv
+
+Cách dùng (từ gốc repo):
+    python scripts/make_tables.py
+
+Output trong figures/: table1.{md,tex}, table3_<sel>.{md,tex}, table4_<sel>.{md,tex},
+table5_<sel>.{md,tex}, table_tsne_<sel>.{md,tex} với <sel> = last (chính), best_test (phụ).
+AUROC theo %, mean ± std (ddof = 1) trên các seed; in đậm cao nhất, gạch chân cao thứ hai mỗi cột.
+"""
+import csv
+import os
+import statistics
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+OUT = os.path.join(ROOT, "figures")
+SELECTIONS = ["last", "best_test"]
+DATASETS = ["SWaT", "WADI", "PSM", "MSL", "SMD"]
+HEADER = "Sinh tự động bởi `scripts/make_tables.py`. SWaT, WADI: nhóm không có dữ liệu."
+
+# Tên dòng như bài báo
+TABLE3 = [("full", "DAMR"), ("wo_MSASB", "w/o MSASB"),
+          ("wo_MSASB_G", "w/o MSASB(G)"), ("wo_MSASB_L", "w/o MSASB(L)")]
+TABLE4 = [("full", "DAMR"), ("fixed_tau_0.25", "w/o α(τ) (τ = 0.25)"),
+          ("wo_temp_multihead", "w/o α(τ) & MPs")]
+
+MD = {"pm": "±", "best": "**{}**", "second": "<u>{}</u>", "dash": "–"}
+TEX = {"pm": "$\\pm$", "best": "\\textbf{{{}}}", "second": "\\underline{{{}}}", "dash": "--"}
+
+
+def read_csv(*parts):
+    with open(os.path.join(ROOT, *parts), newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def write(name, md, tex):
+    os.makedirs(OUT, exist_ok=True)
+    for ext, text in (("md", md), ("tex", tex)):
+        path = os.path.join(OUT, f"{name}.{ext}")
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+        print("Đã ghi", os.path.relpath(path, ROOT))
+
+
+def tex_escape(s):
+    return (s.replace("_", "\\_").replace("%", "\\%").replace("&", "\\&").replace("#", "\\#")
+            .replace("α(τ)", "$\\alpha(\\tau)$")
+            .replace("τ", "$\\tau$").replace("–", "--"))
+
+
+def md_table(header, rows):
+    lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+    lines += ["| " + " | ".join(r) + " |" for r in rows]
+    return "\n".join(lines)
+
+
+def tex_table(caption, label, header, rows, align, midrule_before=()):
+    out = ["% Sinh tự động bởi scripts/make_tables.py – cần \\usepackage{booktabs}",
+           "\\begin{table}[t]", "\\centering", f"\\caption{{{caption}}}",
+           f"\\begin{{tabular}}{{{align}}}", "\\toprule",
+           " & ".join(tex_escape(h) for h in header) + " \\\\", "\\midrule"]
+    for i, r in enumerate(rows):
+        if i in midrule_before:
+            out.append("\\midrule")
+        out.append(" & ".join(r) + " \\\\")
+    out += ["\\bottomrule", "\\end{tabular}", f"\\label{{{label}}}", "\\end{table}"]
+    return "\n".join(out) + "\n"
+
+
+def ranked_cells(vals, keys, cols, fmt, digits=1, paper=None):
+    """vals[(key, col)] = (mean, std). Trả về {key: [ô...]} với in đậm/gạch chân theo cột."""
+    ranks = {}
+    for c in cols:
+        s = sorted({round(vals[(k, c)][0], digits) for k in keys if (k, c) in vals}, reverse=True)
+        ranks[c] = (s + [None, None])[:2]
+    out = {}
+    for k in keys:
+        cells = []
+        for c in cols:
+            if (k, c) not in vals:
+                cells.append(fmt["dash"])
+                continue
+            mu, sd = vals[(k, c)]
+            s = f"{mu:.{digits}f}{fmt['pm']}{sd:.{digits}f}"
+            if round(mu, digits) == ranks[c][0]:
+                s = fmt["best"].format(s)
+            elif round(mu, digits) == ranks[c][1]:
+                s = fmt["second"].format(s)
+            if paper is not None and (k, c) in paper:
+                s += f" ({paper[(k, c)]:.{digits}f})"
+            cells.append(s)
+        out[k] = cells
+    return out
+
+
+# ---------------------------------------------------------------- Bảng 1
+def table1():
+    rows = {(r["dataset"], r["split"]): r for r in read_csv("results", "E1_dataset_stats.csv")}
+    header = ["Dataset", "#Dims", "#Train", "#Test", "Anomaly (%)"]
+    body = []
+    for d in DATASETS:
+        if (d, "test") not in rows:
+            continue
+        tr, te = rows[(d, "train")], rows[(d, "test")]
+        body.append([d, te["n_features"], f"{int(tr['n_points']):,}", f"{int(te['n_points']):,}",
+                     f"{float(te['anomaly_rate_pct']):.2f}"])
+    md = "\n".join([
+        "# Bảng 1 tái hiện – Thống kê dataset", "", HEADER,
+        "Nguồn: `results/E1_dataset_stats.csv`. Tỉ lệ bất thường tính trên tập test.", "",
+        md_table(header, body), ""])
+    tex = tex_table("Thống kê dataset (tỉ lệ bất thường tính trên tập test).", "tab:table1",
+                    header, [[c.replace(",", "{,}") for c in r] for r in body], "lrrrr")
+    write("table1", md, tex)
+
+
+# ---------------------------------------------------------------- Bảng 3, 4
+def load_ablation(selection):
+    vals, seeds = {}, set()
+    for name in ("E2_summary.csv", "E4_summary.csv"):
+        for r in read_csv("results", name):
+            if r["model"] == "DAMR" and r["selection"] == selection and r["noise"] == "0":
+                key = (r["variant"], r["dataset"])
+                if key in vals:
+                    raise SystemExit(f"Trùng dòng cho {key} trong {name}")
+                vals[key] = (float(r["auroc_mean"]), float(r["auroc_std"]))
+                seeds.add(r["seeds"])
+    return vals, seeds
+
+
+def load_paper_ablation():
+    paper = {}
+    for r in read_csv("configs", "paper_results.csv"):
+        if r["model"] != "DAMR" or r["metric"] != "auroc":
+            continue
+        if r["source"] in ("Bảng 3", "Bảng 4") or (r["source"] == "Bảng 2" and r["variant"] == "full"):
+            paper[(r["variant"], r["dataset"])] = float(r["value"])
+    return paper
+
+
+def ablation_table(num, rows, title, selection):
+    vals, seeds = load_ablation(selection)
+    keys = [k for k, _ in rows]
+    missing = [(k, d) for k in keys for d in ("PSM", "MSL", "SMD") if (k, d) not in vals]
+    if missing:
+        raise SystemExit(f"Thiếu kết quả Bảng {num} ({selection}): {missing}")
+    paper = load_paper_ablation()
+    header = ["Variant"] + DATASETS
+    md_ours = ranked_cells(vals, keys, DATASETS, MD)
+    md_pap = ranked_cells(vals, keys, DATASETS, MD, paper=paper)
+    # Δ so với bản full (chỉ dataset nhóm có)
+    delta_rows = []
+    for k, name in rows[1:]:
+        ds = []
+        for d in DATASETS:
+            if (k, d) in vals:
+                ours = vals[(k, d)][0] - vals[("full", d)][0]
+                pap = paper[(k, d)] - paper[("full", d)]
+                ds.append(f"{ours:+.1f} ({pap:+.1f})")
+            else:
+                ds.append("–")
+        delta_rows.append([name] + ds)
+    md = "\n".join([
+        f"# Bảng {num} tái hiện – {title}, AUROC (%), selection = `{selection}`", "", HEADER,
+        f"Nguồn: `results/E2_summary.csv` (dòng DAMR) và `results/E4_summary.csv`. "
+        f"Mean ± std trên seed {', '.join(sorted(seeds))}. In đậm: cao nhất; gạch chân: cao thứ hai.", "",
+        "## Kết quả của nhóm", "",
+        md_table(header, [[n] + md_ours[k] for k, n in rows]), "",
+        "## Kết quả của nhóm (số bài báo trong ngoặc)", "",
+        md_table(header, [[n] + md_pap[k] for k, n in rows]), "",
+        "## Δ so với DAMR đầy đủ (Δ bài báo trong ngoặc)", "",
+        md_table(header, delta_rows), ""])
+    tex_cells = ranked_cells(vals, keys, DATASETS, TEX)
+    sel_tex = selection.replace("_", "\\_")
+    tex = tex_table(f"{title}: AUROC (\\%), mean $\\pm$ std trên 3 seed (checkpoint: {sel_tex}).",
+                    f"tab:table{num}_{selection}", header,
+                    [[tex_escape(n)] + tex_cells[k] for k, n in rows], "l" + "c" * len(DATASETS),
+                    midrule_before=(1,))
+    write(f"table{num}_{selection}", md, tex)
+
+
+# ---------------------------------------------------------------- Bảng 5
+PAIRS = ["Head_1-Head_2", "Head_1-Head_3", "Head_2-Head_3"]
+
+
+def table5(selection):
+    final = {r["head_pair"]: r for r in
+             read_csv("results", "E6", selection, "head_similarity_psm", "final_head_ablation.csv")}
+    cols = [("mean_cosine_similarity", "std_across_seeds", "Toàn bộ"),
+            ("mean_cos_normal", "std_cos_normal", "Normal"),
+            ("mean_cos_anomaly", "std_cos_anomaly", "Anomaly")]
+    seeds = final[PAIRS[0]]["seeds"]
+
+    def rows(pm):
+        return [[p.replace("_", " ").replace("-", " – ")]
+                + [f"{float(final[p][m]):.3f}{pm}{float(final[p][s]):.3f}" for m, s, _ in cols]
+                for p in PAIRS]
+
+    header = ["Cặp head"] + [c for _, _, c in cols]
+    md = "\n".join([
+        f"# Bảng 5 tái hiện – Cosine giữa embedding các head trên PSM, selection = `{selection}`", "",
+        "Sinh tự động bởi `scripts/make_tables.py` từ "
+        f"`results/E6/{selection}/head_similarity_psm/final_head_ablation.csv`.",
+        f"Mean ± std giữa các seed ({seeds}); mỗi seed lấy trung bình trên mọi cửa sổ test. "
+        "Cột Normal/Anomaly chỉ tính trên cửa sổ có nhãn tương ứng.",
+        "Chưa có số bài báo để đối chiếu (Bảng 5 chưa có trong `configs/paper_results.csv`).", "",
+        md_table(header, rows("±")), ""])
+    sel_tex = selection.replace("_", "\\_")
+    tex = tex_table(f"Cosine giữa embedding các head trên PSM, mean $\\pm$ std trên {len(seeds.split())} seed "
+                    f"(checkpoint: {sel_tex}).", f"tab:table5_{selection}", header,
+                    rows("$\\pm$"), "lccc")
+    write(f"table5_{selection}", md, tex)
+
+
+# ---------------------------------------------------------------- t-SNE (Hình 3)
+TSNE_MODELS = [("DAMR_full_E2", "DAMR"), ("DAMR_wo_temp_multihead_E4", "w/o α(τ) & MPs")]
+
+
+def table_tsne(selection):
+    data = read_csv("results", "E6", selection, "tsne_msl", "tsne_summary.csv")
+    vals, seeds = {}, set()
+    for m, _ in TSNE_MODELS:
+        for col in ("silhouette_embedding", "silhouette_tsne"):
+            xs = [float(r[col]) for r in data if r["model"] == m]
+            seeds |= {r["seed"] for r in data if r["model"] == m}
+            vals[(m, col)] = (statistics.mean(xs), statistics.stdev(xs))
+    cols = ["silhouette_embedding", "silhouette_tsne"]
+    header = ["Mô hình", "Silhouette (embedding)", "Silhouette (t-SNE 2D)"]
+    keys = [m for m, _ in TSNE_MODELS]
+    md_c = ranked_cells(vals, keys, cols, MD, digits=3)
+    tex_c = ranked_cells(vals, keys, cols, TEX, digits=3)
+    md = "\n".join([
+        f"# Silhouette t-SNE trên MSL (bổ sung cho Hình 3), selection = `{selection}`", "",
+        "Sinh tự động bởi `scripts/make_tables.py` từ "
+        f"`results/E6/{selection}/tsne_msl/tsne_summary.csv`.",
+        f"Silhouette (cosine) giữa nhãn Normal/Anomaly, mean ± std trên seed {', '.join(sorted(seeds))}; "
+        "càng cao càng tách lớp rõ. In đậm: cao nhất.", "",
+        md_table(header, [[n] + md_c[m] for m, n in TSNE_MODELS]), ""])
+    sel_tex = selection.replace("_", "\\_")
+    tex = tex_table(f"Silhouette giữa Normal và Anomaly trên MSL, mean $\\pm$ std trên {len(seeds)} seed "
+                    f"(checkpoint: {sel_tex}).", f"tab:tsne_{selection}", header,
+                    [[tex_escape(n)] + tex_c[m] for m, n in TSNE_MODELS], "lcc")
+    write(f"table_tsne_{selection}", md, tex)
+
+
+def main():
+    table1()
+    for sel in SELECTIONS:
+        ablation_table(3, TABLE3, "Ablation MSASB", sel)
+        ablation_table(4, TABLE4, "Ablation adaptive temperature và multi-head", sel)
+        table5(sel)
+        table_tsne(sel)
+
+
+if __name__ == "__main__":
+    main()

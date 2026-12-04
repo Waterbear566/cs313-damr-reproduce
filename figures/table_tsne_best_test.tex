@@ -1,0 +1,14 @@
+% Sinh tự động bởi scripts/make_tables.py – cần \usepackage{booktabs}
+\begin{table}[t]
+\centering
+\caption{Silhouette giữa Normal và Anomaly trên MSL, mean $\pm$ std trên 3 seed (checkpoint: best\_test).}
+\begin{tabular}{lcc}
+\toprule
+Mô hình & Silhouette (embedding) & Silhouette (t-SNE 2D) \\
+\midrule
+DAMR & \underline{-0.007$\pm$0.041} & \underline{-0.035$\pm$0.034} \\
+w/o $\alpha(\tau)$ \& MPs & \textbf{0.107$\pm$0.012} & \textbf{-0.032$\pm$0.022} \\
+\bottomrule
+\end{tabular}
+\label{tab:tsne_best_test}
+\end{table}
